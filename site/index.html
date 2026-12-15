@@ -4,146 +4,163 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>داشبورد بودجه زمان ایران</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#ffffff; --panel:#f7f7f8; --fg:#1b1b1d; --fg-muted:#6b6b70;
-    --border:#e3e3e6; --accent:#1b1b1d; --accent-fg:#ffffff;
+    --bg:#fbfbfc; --panel:#ffffff; --panel-2:#f4f5f7; --fg:#191a1e; --fg-muted:#6b6d78;
+    --border:#e7e8ec; --accent:#191a1e; --accent-fg:#ffffff;
+    --men:#4C6EF5; --men-soft:#edf0fe;
+    --women:#F06595; --women-soft:#fdeef4;
+    --shadow: 0 1px 2px rgba(20,20,30,.04), 0 8px 24px -12px rgba(20,20,30,.10);
+    --shadow-sm: 0 1px 2px rgba(20,20,30,.06);
+    --radius: 16px;
     --font: "Vazirmatn", "Segoe UI", Tahoma, Arial, sans-serif;
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#15151a; --panel:#1e1e24; --fg:#ececef; --fg-muted:#9a9aa2; --border:#2e2e36; --accent:#ececef; --accent-fg:#15151a; }
+    :root{
+      --bg:#111114; --panel:#1a1a1f; --panel-2:#212126; --fg:#f0f0f2; --fg-muted:#9b9ca6;
+      --border:#2b2b32; --accent:#f0f0f2; --accent-fg:#111114;
+      --men:#748ffc; --men-soft:#1e2342;
+      --women:#f783ac; --women-soft:#3a1f2a;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.55);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
+    }
   }
   *{ box-sizing:border-box; }
-  body{ margin:0; background:var(--bg); color:var(--fg); font-family:var(--font); direction:rtl; }
-  #root{ max-width:1180px; margin:0 auto; padding:28px 20px 60px; }
-  h1{ font-size:22px; font-weight:600; margin:0 0 6px; }
-  .subtitle{ color:var(--fg-muted); font-size:13px; margin:0 0 20px; }
-  .lede{ font-size:15px; color:var(--fg-muted); max-width:72ch; margin:0 0 20px; }
-  .lede b{ font-weight:600; color:var(--fg); font-variant-numeric:tabular-nums; }
+  body{ margin:0; background:var(--bg); color:var(--fg); font-family:var(--font); direction:rtl; -webkit-font-smoothing:antialiased; }
+  #root{ max-width:1220px; margin:0 auto; padding:32px 20px 70px; }
 
-  .tiles{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin-bottom:22px; }
-  .tile{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; }
-  .tile .big{ font-weight:400; font-size:26px; font-variant-numeric:tabular-nums; }
-  .tile .lbl{ font-size:12px; color:var(--fg-muted); margin-top:4px; }
+  header.top{ margin-bottom:26px; }
+  h1{ font-size:24px; font-weight:800; margin:0 0 6px; letter-spacing:-.01em; }
+  .subtitle{ color:var(--fg-muted); font-size:13.5px; margin:0; }
+  .subtitle a{ color:var(--men); text-decoration:none; font-weight:600; }
+  .subtitle a:hover{ text-decoration:underline; }
 
-  .grid{ display:grid; grid-template-columns:270px 1fr; gap:18px; align-items:start; }
-  @media (max-width:760px){ .grid{ grid-template-columns:1fr; } }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .section{ margin-bottom:26px; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+  .section-head h2{ font-size:16.5px; font-weight:700; margin:0; }
+  .section-head .hint{ font-size:12.5px; color:var(--fg-muted); }
 
-  .filters{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:14px; position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; }
+  /* ---- overview ---- */
+  .legend-row{ display:flex; gap:18px; font-size:12.5px; color:var(--fg-muted); margin-bottom:16px; }
+  .legend-row .dot{ width:10px; height:10px; border-radius:3px; display:inline-block; margin-left:6px; vertical-align:-1px; }
+  .ov-table{ padding:8px 6px; }
+  .ov-row{ display:grid; grid-template-columns:168px 1fr; gap:14px; align-items:center; padding:11px 16px; border-radius:12px; transition:background .12s; }
+  .ov-row:hover{ background:var(--panel-2); }
+  .ov-label{ display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:600; }
+  .ov-dot{ width:11px; height:11px; border-radius:50%; flex:none; box-shadow:0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
+  .ov-bars{ display:flex; flex-direction:column; gap:6px; }
+  .ov-bartrack{ position:relative; height:17px; background:var(--panel-2); border-radius:999px; overflow:visible; }
+  .ov-bar{ position:absolute; top:0; right:0; height:100%; border-radius:999px; min-width:3px; transition:width .35s cubic-bezier(.2,.8,.2,1); }
+  .ov-bar.men{ background:linear-gradient(90deg, var(--men), color-mix(in srgb, var(--men) 75%, white)); }
+  .ov-bar.women{ background:linear-gradient(90deg, var(--women), color-mix(in srgb, var(--women) 75%, white)); }
+  .ov-val{ position:absolute; top:0; height:100%; display:flex; align-items:center; font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--fg); padding:0 4px; white-space:nowrap; }
+
+  /* ---- explore / compare card ---- */
+  .mode-switch{ display:flex; gap:6px; background:var(--panel-2); padding:4px; border-radius:11px; width:fit-content; margin-bottom:18px; }
+  .mode-btn{ font-family:inherit; font-size:12.5px; font-weight:600; padding:8px 16px; border-radius:8px; border:none; background:transparent; color:var(--fg-muted); cursor:pointer; transition:all .12s; }
+  .mode-btn.active{ background:var(--panel); color:var(--fg); box-shadow:var(--shadow-sm); }
+
+  .activity-picker{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
   .field{ display:flex; flex-direction:column; gap:5px; }
-  .field span{ font-size:12px; color:var(--fg-muted); font-weight:600; }
-  .field select{ font-family:inherit; font-size:13px; padding:7px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); color:var(--fg); }
-  .presets{ display:flex; flex-direction:column; gap:7px; margin-bottom:8px; }
-  .btn{ font-family:inherit; font-size:12.5px; padding:8px 12px; border-radius:7px; border:1px solid var(--border); background:var(--bg); color:var(--fg); cursor:pointer; text-align:right; line-height:1.5; }
-  .btn:hover{ border-color:var(--fg-muted); }
-  .sectitle{ font-size:12px; color:var(--fg-muted); font-weight:600; margin-top:4px; }
+  .field span{ font-size:11.5px; color:var(--fg-muted); font-weight:700; }
+  .field select{ font-family:inherit; font-size:13px; padding:8px 12px; border-radius:9px; border:1px solid var(--border); background:var(--panel-2); color:var(--fg); min-width:150px; cursor:pointer; }
+  .field select:focus{ outline:2px solid var(--men); outline-offset:1px; }
 
-  .chart-card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; }
-  .chart-card h2{ font-size:15px; font-weight:600; margin:0 0 14px; }
+  .explore-grid{ display:grid; grid-template-columns:250px 1fr; gap:20px; align-items:start; }
+  @media (max-width:760px){ .explore-grid, .compare-grid{ grid-template-columns:1fr !important; } }
+
+  .filters{ background:var(--panel-2); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .filters .grp-title{ font-size:11.5px; font-weight:800; color:var(--fg-muted); text-transform:uppercase; letter-spacing:.02em; margin:4px 0 -2px; }
+  .filters select{ width:100%; }
+  .btn{ font-family:inherit; font-size:12px; font-weight:600; padding:8px 12px; border-radius:9px; border:1px solid var(--border); background:var(--panel); color:var(--fg); cursor:pointer; }
+  .btn:hover{ border-color:var(--fg-muted); }
+
+  .tiles{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:16px; }
+  .tile{ background:var(--panel-2); border-radius:13px; padding:14px 16px; border-right:4px solid var(--men); }
+  .tile .big{ font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .tile .lbl{ font-size:11.5px; color:var(--fg-muted); margin-top:3px; }
 
   .view-toggle{ display:flex; gap:8px; margin-bottom:14px; }
-  .view-btn{ font-family:inherit; font-size:12.5px; padding:6px 14px; border-radius:7px; border:1px solid var(--border); background:var(--bg); color:var(--fg-muted); cursor:pointer; }
+  .view-btn{ font-family:inherit; font-size:12px; font-weight:600; padding:7px 14px; border-radius:8px; border:1px solid var(--border); background:var(--panel); color:var(--fg-muted); cursor:pointer; }
   .view-btn.active{ background:var(--accent); color:var(--accent-fg); border-color:var(--accent); }
 
   .tablewrap{ overflow-x:auto; }
   table.tv{ width:100%; border-collapse:collapse; font-size:13px; }
-  table.tv th, table.tv td{ text-align:right; padding:8px 12px; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums; }
-  table.tv th{ color:var(--fg-muted); font-weight:600; }
-  table.tv td.split-cell{ color:var(--fg-muted); font-size:12.5px; }
+  table.tv th, table.tv td{ text-align:right; padding:9px 12px; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums; }
+  table.tv th{ color:var(--fg-muted); font-weight:700; font-size:11.5px; }
+  table.tv tr:hover td{ background:var(--panel-2); }
+  table.tv td.split-cell{ color:var(--fg-muted); font-size:12px; }
 
-  .chart-box{ position:relative; width:100%; min-height:320px; margin-top:12px; }
+  .chart-box{ position:relative; width:100%; min-height:300px; margin-top:10px; }
   .chart-box svg{ width:100%; display:block; overflow:visible; }
-  .axis text{ fill:var(--fg-muted); font-size:11px; }
+  .axis text{ fill:var(--fg-muted); font-size:11px; font-family:var(--font); }
   .axis path, .axis line{ stroke:var(--border); }
   .grid-line{ stroke:var(--border); opacity:.6; }
-  .tooltip{ position:absolute; pointer-events:none; background:var(--bg); border:1px solid var(--border); box-shadow:0 2px 10px rgba(0,0,0,.12); color:var(--fg); font-size:12px; padding:6px 10px; border-radius:7px; white-space:nowrap; opacity:0; transition:opacity .1s; z-index:5; }
-
-  .legend{ display:flex; flex-wrap:wrap; gap:14px; margin-top:10px; font-size:12px; color:var(--fg-muted); }
+  .tooltip{ position:absolute; pointer-events:none; background:var(--panel); border:1px solid var(--border); box-shadow:var(--shadow); color:var(--fg); font-size:12px; padding:7px 11px; border-radius:9px; white-space:nowrap; opacity:0; transition:opacity .1s; z-index:5; }
+  .legend{ display:flex; flex-wrap:wrap; gap:14px; margin-top:12px; font-size:12px; color:var(--fg-muted); }
   .legend-item{ display:flex; align-items:center; gap:6px; }
-  .legend-swatch{ width:10px; height:10px; border-radius:2px; display:inline-block; }
+  .legend-swatch{ width:10px; height:10px; border-radius:3px; display:inline-block; }
 
-  .notes{ margin-top:24px; font-size:12.5px; color:var(--fg-muted); line-height:1.9; }
+  /* ---- compare ---- */
+  .compare-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .grp-panel{ border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .grp-panel.a{ background:var(--men-soft); border:1px solid color-mix(in srgb, var(--men) 30%, transparent); }
+  .grp-panel.b{ background:var(--women-soft); border:1px solid color-mix(in srgb, var(--women) 30%, transparent); }
+  .grp-panel h3{ margin:0; font-size:13.5px; font-weight:800; display:flex; align-items:center; gap:8px; }
+  .grp-panel h3 .sw{ width:12px; height:12px; border-radius:4px; }
+  .grp-panel.a h3 .sw{ background:var(--men); }
+  .grp-panel.b h3 .sw{ background:var(--women); }
+  .grp-panel select{ width:100%; font-family:inherit; font-size:12.5px; padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--panel); color:var(--fg); }
+  .grp-desc{ font-size:12px; color:var(--fg-muted); min-height:16px; }
+
+  .headtohead{ margin-top:22px; }
+  .h2h-row{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:14px; margin-bottom:10px; }
+  .h2h-num{ text-align:center; }
+  .h2h-num .v{ font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .h2h-num .l{ font-size:12px; color:var(--fg-muted); margin-top:2px; }
+  .h2h-vs{ font-size:12px; color:var(--fg-muted); font-weight:700; }
+  .h2h-bar{ display:flex; height:30px; border-radius:999px; overflow:hidden; background:var(--panel-2); }
+  .h2h-seg{ display:flex; align-items:center; font-size:12px; font-weight:700; color:#fff; padding:0 10px; transition:width .35s cubic-bezier(.2,.8,.2,1); white-space:nowrap; overflow:hidden; }
+  .h2h-seg.a{ background:var(--men); justify-content:flex-end; }
+  .h2h-seg.b{ background:var(--women); justify-content:flex-start; }
+  .h2h-meta{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--fg-muted); margin-top:6px; }
+
+  .notes{ margin-top:26px; font-size:12.5px; color:var(--fg-muted); line-height:2; padding:18px 20px; }
   .notes b{ color:var(--fg); }
-  .status{ font-size:13px; color:var(--fg-muted); padding:40px 0; text-align:center; }
+  .status{ font-size:13px; color:var(--fg-muted); padding:50px 0; text-align:center; }
   footer{ margin-top:30px; font-size:12px; color:var(--fg-muted); text-align:center; }
   footer a{ color:inherit; }
 </style>
 </head>
 <body>
 <div id="root">
-  <h1>داشبورد تعاملی بودجه زمان ایران</h1>
-  <p class="subtitle">طرح آمارگیری گذران وقت در مناطق شهری، مرکز آمار ایران — داده پردازش‌شده از <a href="https://github.com/salimimd1989/timeuse" target="_blank" rel="noopener">salimimd1989/timeuse</a></p>
+  <header class="top">
+    <h1>داشبورد تعاملی بودجه زمان ایران</h1>
+    <p class="subtitle">طرح آمارگیری گذران وقت در مناطق شهری، مرکز آمار ایران — داده پردازش‌شده از <a href="https://github.com/salimimd1989/timeuse" target="_blank" rel="noopener">salimimd1989/timeuse</a></p>
+  </header>
 
   <div id="status" class="status">در حال بارگذاری داده...</div>
   <div id="app" hidden>
 
-    <p class="lede">
-      در حال حاضر، برای فیلتر انتخابی، میانگین
-      <b id="takeaway_hours">—</b> ساعت در روز صرف این گروه فعالیت می‌شود، بر پایه‌ی
-      <b id="takeaway_n">—</b> پاسخگوی نمونه.
-    </p>
+    <!-- ================= OVERVIEW ================= -->
+    <section class="section">
+      <div class="section-head">
+        <h2>نمای کلی: میانگین ساعت در روز برای هر ۹ گروه فعالیت</h2>
+        <span class="hint" id="ov_hint">بر اساس فیلترهای زیر</span>
+      </div>
+      <div class="card ov-table" id="overview_wrap">
+        <div class="legend-row">
+          <span><span class="dot" style="background:var(--men)"></span>مردان</span>
+          <span><span class="dot" style="background:var(--women)"></span>زنان</span>
+        </div>
+        <div id="overview_rows"></div>
+      </div>
 
-    <div class="tiles">
-      <div class="tile"><div class="big" id="tile_hours">—</div><div class="lbl">میانگین ساعت در روز</div></div>
-      <div class="tile"><div class="big" id="tile_minutes">—</div><div class="lbl">میانگین دقیقه در روز</div></div>
-      <div class="tile"><div class="big" id="tile_n">—</div><div class="lbl">تعداد پاسخگو (وزن‌نشده)</div></div>
-      <div class="tile"><div class="big" id="tile_pop">—</div><div class="lbl">جمعیت وزن‌دار این فیلتر</div></div>
-    </div>
-
-    <div class="grid">
-      <aside class="filters">
-        <div class="presets">
-          <span class="sectitle">نمونه‌های آماده</span>
-          <button class="btn" id="preset1" type="button">خودمراقبتی به تفکیک سن، در زنان متأهل</button>
-          <button class="btn" id="preset2" type="button">مراقبت از خانواده در مردان متأهل، به تفکیک اشتغال همسر</button>
-          <button class="btn" id="preset3" type="button">مقایسه‌ی دو سال (سری زمانی)، به تفکیک فصل</button>
-          <button class="btn" id="resetBtn" type="button">پاک‌کردن فیلترها</button>
-        </div>
-
-        <div class="field">
-          <span>گروه فعالیت اصلی</span>
-          <select id="f_major">
-            <option value="1">۱ — اشتغال برای مزد</option>
-            <option value="2">۲ — تولید کالا برای خود</option>
-            <option value="3">۳ — خدمات خانگی بدون مزد</option>
-            <option value="4">۴ — مراقبت بدون مزد از خانواده</option>
-            <option value="5">۵ — کار داوطلبانه/کارآموزی</option>
-            <option value="6">۶ — یادگیری</option>
-            <option value="7">۷ — معاشرت و مشارکت اجتماعی</option>
-            <option value="8">۸ — فرهنگ، فراغت و ورزش</option>
-            <option value="9">۹ — رسیدگی و خودمراقبتی</option>
-          </select>
-        </div>
-        <div class="field">
-          <span>ریزفعالیت (کد خام، اختیاری)</span>
-          <select id="f_code"></select>
-        </div>
-        <div class="field">
-          <span>تفکیک جدول/نمودار بر اساس</span>
-          <select id="f_breakdown">
-            <option value="age_band">گروه سنی</option>
-            <option value="sex">جنس</option>
-            <option value="marital">وضعیت تأهل</option>
-            <option value="employed">اشتغال فرد</option>
-            <option value="spouse_employed">اشتغال همسر</option>
-            <option value="season">فصل</option>
-            <option value="wave">سال (موج طرح)</option>
-          </select>
-        </div>
-        <div class="field">
-          <span>هم‌زمان مقایسه کن با</span>
-          <select id="f_splitby">
-            <option value="">— بدون مقایسه هم‌زمان —</option>
-            <option value="sex">جنس</option>
-            <option value="marital">وضعیت تأهل</option>
-            <option value="employed">اشتغال فرد</option>
-            <option value="spouse_employed">اشتغال همسر</option>
-            <option value="season">فصل</option>
-            <option value="wave">سال (موج طرح)</option>
-          </select>
-        </div>
-
-        <span class="sectitle">— فرد —</span>
+      <div class="filters" id="shared_filters" style="margin-top:14px; display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px;">
         <div class="field"><span>جنس</span>
           <select id="f_sex"><option value="">همه</option><option value="1">مرد</option><option value="2">زن</option></select>
         </div>
@@ -165,10 +182,8 @@
           </select>
         </div>
         <div class="field"><span>اشتغال فرد</span>
-          <select id="f_employed"><option value="">همه</option><option value="true">بله</option><option value="false">خیر</option></select>
+          <select id="f_employed"><option value="">همه</option><option value="True">بله</option><option value="False">خیر</option></select>
         </div>
-
-        <span class="sectitle">— همسر —</span>
         <div class="field"><span>جنس همسر</span>
           <select id="f_spouse_sex"><option value="">همه</option><option value="1">مرد</option><option value="2">زن</option></select>
         </div>
@@ -179,10 +194,8 @@
           </select>
         </div>
         <div class="field"><span>اشتغال همسر</span>
-          <select id="f_spouse_employed"><option value="">همه</option><option value="true">بله</option><option value="false">خیر</option></select>
+          <select id="f_spouse_employed"><option value="">همه</option><option value="True">بله</option><option value="False">خیر</option></select>
         </div>
-
-        <span class="sectitle">— زمان —</span>
         <div class="field"><span>سال (موج طرح)</span>
           <select id="f_wave">
             <option value="">همه</option>
@@ -198,10 +211,77 @@
             <option value="پاییز">پاییز</option><option value="زمستان">زمستان</option>
           </select>
         </div>
-      </aside>
+        <div class="field" style="justify-content:flex-end;"><span>&nbsp;</span>
+          <button class="btn" id="resetBtn" type="button">پاک‌کردن فیلترها</button>
+        </div>
+      </div>
+    </section>
 
-      <div class="chart-card">
-        <h2 id="chart_title">میانگین دقیقه در روز به تفکیک گروه سنی</h2>
+    <!-- ================= EXPLORE / COMPARE ================= -->
+    <section class="section card" style="padding:22px;">
+      <div class="section-head">
+        <h2>کاوش عمیق‌تر یک فعالیت</h2>
+      </div>
+
+      <div class="mode-switch">
+        <button class="mode-btn active" id="mode_explore_btn" type="button">کاوش و تفکیک</button>
+        <button class="mode-btn" id="mode_compare_btn" type="button">مقایسه دو گروه دلخواه</button>
+      </div>
+
+      <div class="activity-picker">
+        <div class="field"><span>گروه فعالیت</span>
+          <select id="f_major">
+            <option value="1">۱ — اشتغال برای مزد</option>
+            <option value="2">۲ — تولید کالا برای خود</option>
+            <option value="3">۳ — خدمات خانگی بدون مزد</option>
+            <option value="4">۴ — مراقبت بدون مزد از خانواده</option>
+            <option value="5">۵ — کار داوطلبانه/کارآموزی</option>
+            <option value="6">۶ — یادگیری</option>
+            <option value="7">۷ — معاشرت و مشارکت اجتماعی</option>
+            <option value="8">۸ — فرهنگ، فراغت و ورزش</option>
+            <option value="9">۹ — رسیدگی و خودمراقبتی</option>
+          </select>
+        </div>
+        <div class="field"><span>ریزفعالیت (اختیاری)</span>
+          <select id="f_code"></select>
+        </div>
+      </div>
+
+      <!-- explore mode body -->
+      <div id="explore_body">
+        <div class="activity-picker">
+          <div class="field"><span>تفکیک جدول/نمودار بر اساس</span>
+            <select id="f_breakdown">
+              <option value="age_band">گروه سنی</option>
+              <option value="sex">جنس</option>
+              <option value="marital">وضعیت تأهل</option>
+              <option value="employed">اشتغال فرد</option>
+              <option value="spouse_employed">اشتغال همسر</option>
+              <option value="season">فصل</option>
+              <option value="wave">سال (موج طرح)</option>
+            </select>
+          </div>
+          <div class="field"><span>هم‌زمان مقایسه با</span>
+            <select id="f_splitby">
+              <option value="">— بدون مقایسه هم‌زمان —</option>
+              <option value="sex">جنس</option>
+              <option value="marital">وضعیت تأهل</option>
+              <option value="employed">اشتغال فرد</option>
+              <option value="spouse_employed">اشتغال همسر</option>
+              <option value="season">فصل</option>
+              <option value="wave">سال (موج طرح)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tiles">
+          <div class="tile"><div class="big" id="tile_hours">—</div><div class="lbl">میانگین ساعت در روز</div></div>
+          <div class="tile"><div class="big" id="tile_minutes">—</div><div class="lbl">میانگین دقیقه در روز</div></div>
+          <div class="tile"><div class="big" id="tile_n">—</div><div class="lbl">تعداد پاسخگو (وزن‌نشده)</div></div>
+          <div class="tile"><div class="big" id="tile_pop">—</div><div class="lbl">جمعیت وزن‌دار این فیلتر</div></div>
+        </div>
+
+        <h3 id="chart_title" style="font-size:14.5px; font-weight:700; margin:0 0 12px;"></h3>
 
         <div class="view-toggle">
           <button type="button" class="view-btn active" id="view_table_btn">جدول</button>
@@ -209,10 +289,7 @@
         </div>
 
         <div class="tablewrap" id="table_wrap">
-          <table class="tv">
-            <thead id="table_head"></thead>
-            <tbody id="table_body"></tbody>
-          </table>
+          <table class="tv"><thead id="table_head"></thead><tbody id="table_body"></tbody></table>
         </div>
 
         <div class="chart-box" id="chart_wrap" hidden>
@@ -221,15 +298,46 @@
           <div class="legend" id="legend"></div>
         </div>
       </div>
-    </div>
 
-    <div class="notes">
+      <!-- compare mode body -->
+      <div id="compare_body" hidden>
+        <div class="compare-grid">
+          <div class="grp-panel a">
+            <h3><span class="sw"></span>گروه الف</h3>
+            <div id="grpA_controls"></div>
+            <div class="grp-desc" id="grpA_desc"></div>
+          </div>
+          <div class="grp-panel b">
+            <h3><span class="sw"></span>گروه ب</h3>
+            <div id="grpB_controls"></div>
+            <div class="grp-desc" id="grpB_desc"></div>
+          </div>
+        </div>
+
+        <div class="headtohead">
+          <div class="h2h-row">
+            <div class="h2h-num"><div class="v" id="h2h_a_hours">—</div><div class="l">ساعت در روز — گروه الف</div></div>
+            <div class="h2h-vs">در برابر</div>
+            <div class="h2h-num"><div class="v" id="h2h_b_hours">—</div><div class="l">ساعت در روز — گروه ب</div></div>
+          </div>
+          <div class="h2h-bar">
+            <div class="h2h-seg a" id="h2h_bar_a"></div>
+            <div class="h2h-seg b" id="h2h_bar_b"></div>
+          </div>
+          <div class="h2h-meta">
+            <span id="h2h_a_meta"></span>
+            <span id="h2h_b_meta"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="card notes">
       محاسبه: مجموع دقیقه‌ی وزن‌دار فعالیت تقسیم بر مجموع وزن جمعیتیِ همان فیلتر — یعنی میانگین روی <b>کل جمعیتِ آن گروه</b> است، نه فقط کسانی که آن فعالیت را انجام داده‌اند.
-      <br><b>اشتغال</b> (فرد و همسر) از ستون رسمی اشتغال فرم ۲ گرفته شده، نه از حدس روی کد «وضع فعالیت».
+      <br><b>اشتغال</b> (فرد و همسر) از ستون رسمی اشتغال فرم ۲ گرفته شده، نه از حدس روی کد «وضع فعالیت» — و تنها به معنای «شاغل / غیرشاغل» است، نه تفکیک دقیق «خانه‌دار» یا دلایل دیگر عدم اشتغال.
       <br><b>همسر</b> فقط برای زوجِ «سرپرست + همسرِ سرپرست» لینک شده؛ زوج‌های دیگر داخل خانواده‌ی گسترده لینک نشده‌اند.
       <br>جمعیت مرجع فقط پاسخگویانی هستند که دفترچه‌ی فعالیت (فرم ۲، افراد ۱۵ ساله و بیشتر) را تکمیل کرده‌اند.
-      <br>دسته‌بندی ۹گانه از رقم اول کد سه‌رقمی فعالیت استخراج شده؛ عنوان هر ریزفعالیت از کدبوک رسمی ۱۶۵ کدی طبقه‌بندی ICATUS-ایران گرفته شده است.
-      <br><b>موج‌های ۱۳۸۷-۱۳۸۸ و ۱۳۹۳-۱۳۹۴</b> کدگذاری فعالیت‌های متفاوتی دارند (طبقه‌بندی قدیمی‌تر، نه ICATUS-ایران)، پس فقط در فیلترهای جمعیتی داده دارند؛ انتخاب آن‌ها در این نمودار/جدول خالی نمایش داده می‌شود. وزن فردی موج ۱۳۸۷-۱۳۸۸ هم در مقیاسی متفاوت از موج‌های دیگر است؛ ستون «جمعیت وزن‌دار» آن را با موج‌های دیگر مقایسه‌ی مطلق نکنید (میانگین‌های ساعت در روز درست و قابل‌مقایسه‌اند).
+      <br><b>موج‌های ۱۳۸۷-۱۳۸۸ و ۱۳۹۳-۱۳۹۴</b> کدگذاری فعالیت‌های متفاوتی دارند، پس فقط در نمای جمعیتی داده دارند و در نمودار/جدول فعالیت خالی نمایش داده می‌شوند. وزن فردی موج ۱۳۸۷-۱۳۸۸ هم در مقیاسی متفاوت از موج‌های دیگر است؛ ستون «جمعیت وزن‌دار» آن را با موج‌های دیگر مقایسه‌ی مطلق نکنید (میانگین‌های ساعت در روز درست و قابل‌مقایسه‌اند).
     </div>
 
     <footer>داده و کد منبع: <a href="https://github.com/salimimd1989/timeuse" target="_blank" rel="noopener">github.com/salimimd1989/timeuse</a></footer>
@@ -240,23 +348,26 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
 (function(){
-  "use strict";
-
   var COLORS = ["#4C6EF5","#F06595","#20C997","#F59F00","#845EF7","#15AABF","#FA5252","#82C91E","#E8590C"];
-
+  var MAJOR_ORDER = ["1","2","3","4","5","6","7","8","9"];
   var MAJOR_LABELS = {"1":"اشتغال","2":"تولید کالا برای خود","3":"خدمات خانگی","4":"مراقبت از خانواده","5":"کار داوطلبانه","6":"یادگیری","7":"معاشرت","8":"فرهنگ و فراغت","9":"خودمراقبتی"};
   var SEX_LABELS = {"1":"مرد","2":"زن"};
-  var MARITAL_LABELS = {"1":"دارای همسر","2":"بی‌همسر (فوت)","3":"بی‌همسر (طلاق)","4":"هرگز ازدواج نکرده"};
-  var BOOL_LABELS = {"true":"بله","false":"خیر"};
+  var MARITAL_LABELS = {"1":"متأهل","2":"بی‌همسر (فوت)","3":"بی‌همسر (طلاق)","4":"هرگز ازدواج نکرده"};
+  var BOOL_LABELS = {"True":"بله","False":"خیر"};
   var DIM_LABELS = {age_band:"گروه سنی", sex:"جنس", marital:"وضعیت تأهل", employed:"اشتغال فرد", spouse_employed:"اشتغال همسر", season:"فصل", wave:"سال (موج طرح)"};
   var FILTER_FIELDS = ["sex","age_band","marital","employed","spouse_sex","spouse_marital","spouse_employed","season","wave"];
   var SEASON_ORDER = ["بهار","تابستان","پاییز","زمستان"];
-  var SIMPLE_FIELDS = ["sex","age_band","marital","employed","spouse_sex","spouse_marital","spouse_employed","season","wave"];
 
   var POP = [], ACT = [], CODEBOOK = [];
-  var params = { major:"9", code:null, breakdown:"age_band", splitBy:null };
-  Object.assign(params, {sex:null, age_band:null, marital:null, employed:null, spouse_sex:null, spouse_marital:null, spouse_employed:null, season:null, wave:null});
-  var DEFAULT_PARAMS = JSON.parse(JSON.stringify(params));
+
+  // shared sidebar filters (used by Overview + Explore mode)
+  var sharedFilters = {sex:null, age_band:null, marital:null, employed:null, spouse_sex:null, spouse_marital:null, spouse_employed:null, season:null, wave:null};
+  // explore-mode-only extras
+  var exploreParams = { major:"9", code:null, breakdown:"age_band", splitBy:null };
+  // compare-mode groups (independent of sharedFilters)
+  var groupA = {sex:null, age_band:null, marital:null, employed:null, spouse_sex:null, spouse_marital:null, spouse_employed:null, season:null, wave:null};
+  var groupB = {sex:null, age_band:null, marital:null, employed:null, spouse_sex:null, spouse_marital:null, spouse_employed:null, season:null, wave:null};
+  var currentMode = "explore";
 
   function labelFor(dim, val){
     if(val===""||val===null||val===undefined) return "نامشخص";
@@ -288,13 +399,53 @@
     return true;
   }
   function fmtNum(x){ return (x===null||x===undefined||isNaN(x)) ? "—" : Number(x).toLocaleString("fa-IR"); }
+  function fmtNum1(x){ return (x===null||x===undefined||isNaN(x)) ? "—" : Number(x).toLocaleString("fa-IR",{maximumFractionDigits:1}); }
 
-  // ---- core calc: mirrors the Claude-artifact dashboard's time_breakdown calc ----
+  // ---- generic avg computation (any filter object, any major/code) ----
+  function computeAvg(filters, major, code){
+    var totalW=0, totalN=0, totalM=0;
+    for(var i=0;i<POP.length;i++){
+      var r = POP[i];
+      if(!matchesFilters(r, filters, null)) continue;
+      totalW += parseFloat(r.total_weight) || 0;
+      totalN += parseInt(r.n_persons,10) || 0;
+    }
+    for(var j=0;j<ACT.length;j++){
+      var a = ACT[j];
+      if(major && a.activity_major !== major) continue;
+      if(code && a.activity_code !== code) continue;
+      if(!matchesFilters(a, filters, null)) continue;
+      totalM += parseFloat(a.total_weighted_minutes) || 0;
+    }
+    var avgMin = totalW>0 ? totalM/totalW : null;
+    return {
+      avg_minutes: avgMin===null ? null : Math.round(avgMin),
+      avg_hours: avgMin===null ? null : Math.round(avgMin/60*10)/10,
+      total_n: totalN, total_weighted_pop: Math.round(totalW)
+    };
+  }
+
+  function describeFilters(f){
+    var parts = [];
+    if(f.sex) parts.push(labelFor("sex", f.sex));
+    if(f.age_band) parts.push(f.age_band);
+    if(f.marital) parts.push(labelFor("marital", f.marital));
+    if(f.employed) parts.push(f.employed==="True" ? "شاغل" : "غیرشاغل");
+    if(f.spouse_sex) parts.push("همسر: "+labelFor("sex", f.spouse_sex));
+    if(f.spouse_marital) parts.push("همسرِ "+labelFor("marital", f.spouse_marital));
+    if(f.spouse_employed) parts.push("همسر "+(f.spouse_employed==="True" ? "شاغل" : "غیرشاغل"));
+    if(f.season) parts.push(f.season);
+    if(f.wave) parts.push(f.wave);
+    return parts.length ? parts.join("، ") : "کل جمعیت";
+  }
+
+  // ---- breakdown (explore mode) ----
   function timeBreakdown(){
-    var breakdown = params.breakdown || "age_band";
-    var splitBy = (params.splitBy && params.splitBy !== breakdown) ? params.splitBy : "";
-    var major = params.major || "9";
-    var code = params.code || "";
+    var breakdown = exploreParams.breakdown || "age_band";
+    var splitBy = (exploreParams.splitBy && exploreParams.splitBy !== breakdown) ? exploreParams.splitBy : "";
+    var major = exploreParams.major || "9";
+    var code = exploreParams.code || "";
+    var baseFilters = sharedFilters;
     var skip = splitBy ? [breakdown, splitBy] : [breakdown];
 
     function cellKey(k, sk){ return k + "\u0001" + sk; }
@@ -302,7 +453,7 @@
     var popByCell = {};
     for(var i=0;i<POP.length;i++){
       var r = POP[i];
-      if(!matchesFilters(r, params, skip)) continue;
+      if(!matchesFilters(r, baseFilters, skip)) continue;
       var k = r[breakdown] || "";
       var sk = splitBy ? (r[splitBy] || "") : "";
       var ck = cellKey(k, sk);
@@ -315,7 +466,7 @@
       var a = ACT[j];
       if(a.activity_major !== major) continue;
       if(code && a.activity_code !== code) continue;
-      if(!matchesFilters(a, params, skip)) continue;
+      if(!matchesFilters(a, baseFilters, skip)) continue;
       var k2 = a[breakdown] || "";
       var sk2 = splitBy ? (a[splitBy] || "") : "";
       var ck2 = cellKey(k2, sk2);
@@ -346,64 +497,60 @@
     });
   }
 
-  function overallSummary(){
-    var major = params.major || "9";
-    var code = params.code || "";
-    var totalW = 0, totalN = 0, totalM = 0;
-    for(var i=0;i<POP.length;i++){
-      var r = POP[i];
-      if(!matchesFilters(r, params, null)) continue;
-      totalW += parseFloat(r.total_weight) || 0;
-      totalN += parseInt(r.n_persons,10) || 0;
-    }
-    for(var j=0;j<ACT.length;j++){
-      var a = ACT[j];
-      if(a.activity_major !== major) continue;
-      if(code && a.activity_code !== code) continue;
-      if(!matchesFilters(a, params, null)) continue;
-      totalM += parseFloat(a.total_weighted_minutes) || 0;
-    }
-    var avgMin = totalW>0 ? totalM/totalW : null;
-    return {
-      avg_minutes: avgMin===null ? null : Math.round(avgMin),
-      avg_hours: avgMin===null ? null : Math.round(avgMin/60*10)/10,
-      total_n: totalN, total_weighted_pop: Math.round(totalW)
-    };
-  }
-
   function codeLabelMap(){
     var map = {};
     CODEBOOK.forEach(function(r){ map[r.code] = r.label; });
     return map;
   }
 
-  // ---- render ----
-  function renderSummary(){
-    var s = overallSummary();
-    document.getElementById("takeaway_hours").textContent = s.avg_hours===null?"—":fmtNum(s.avg_hours);
-    document.getElementById("takeaway_n").textContent = fmtNum(s.total_n);
-    document.getElementById("tile_hours").textContent = s.avg_hours===null?"—":fmtNum(s.avg_hours);
-    document.getElementById("tile_minutes").textContent = s.avg_minutes===null?"—":fmtNum(s.avg_minutes);
-    document.getElementById("tile_n").textContent = fmtNum(s.total_n);
-    document.getElementById("tile_pop").textContent = fmtNum(s.total_weighted_pop);
+  // ================= OVERVIEW =================
+  function renderOverview(){
+    var maxVal = 0.0001;
+    var rows = MAJOR_ORDER.map(function(major){
+      var sexesToShow = sharedFilters.sex ? [sharedFilters.sex] : ["1","2"];
+      var bySex = {};
+      sexesToShow.forEach(function(s){
+        var f = Object.assign({}, sharedFilters, {sex:s});
+        var r = computeAvg(f, major, "");
+        bySex[s] = r;
+        if(r.avg_hours) maxVal = Math.max(maxVal, r.avg_hours);
+      });
+      return {major:major, bySex:bySex};
+    });
+
+    var wrap = document.getElementById("overview_rows");
+    wrap.replaceChildren();
+    rows.forEach(function(row, idx){
+      var rowEl = document.createElement("div"); rowEl.className = "ov-row";
+      var lbl = document.createElement("div"); lbl.className = "ov-label";
+      var dot = document.createElement("span"); dot.className = "ov-dot"; dot.style.background = COLORS[idx%COLORS.length]; dot.style.color = COLORS[idx%COLORS.length];
+      var txt = document.createElement("span"); txt.textContent = row.major+" — "+MAJOR_LABELS[row.major];
+      lbl.appendChild(dot); lbl.appendChild(txt);
+
+      var bars = document.createElement("div"); bars.className = "ov-bars";
+      ["1","2"].forEach(function(s){
+        if(!row.bySex[s]) return;
+        var track = document.createElement("div"); track.className = "ov-bartrack";
+        var v = row.bySex[s].avg_hours;
+        var pct = v ? Math.max(3, (v/maxVal)*100) : 0;
+        var bar = document.createElement("div"); bar.className = "ov-bar " + (s==="1"?"men":"women"); bar.style.width = pct+"%";
+        var val = document.createElement("div"); val.className = "ov-val"; val.style.right = "calc("+pct+"% + 6px)";
+        val.textContent = (v===null||v===undefined) ? "—" : fmtNum1(v)+" س";
+        track.appendChild(bar); track.appendChild(val);
+        bars.appendChild(track);
+      });
+
+      rowEl.appendChild(lbl); rowEl.appendChild(bars);
+      wrap.appendChild(rowEl);
+    });
+
+    document.getElementById("ov_hint").textContent = describeFilters(sharedFilters);
   }
 
-  function renderChartTitle(){
-    var major = params.major || "9";
-    var code = params.code || "";
-    var breakdown = params.breakdown || "age_band";
-    var codeLbl = "";
-    if(code){
-      var labels = codeLabelMap();
-      var lbl = labels[code] || ("کد "+code);
-      codeLbl = " (" + lbl + ")";
-    }
-    document.getElementById("chart_title").textContent = (MAJOR_LABELS[major]||major) + codeLbl + " — به تفکیک " + (DIM_LABELS[breakdown]||breakdown);
-  }
-
+  // ================= EXPLORE RENDER =================
   function renderCodeSelect(){
     var sel = document.getElementById("f_code");
-    var major = params.major || "9";
+    var major = exploreParams.major || "9";
     var labels = codeLabelMap();
     var seen = {}, codes = [];
     ACT.forEach(function(row){
@@ -415,7 +562,28 @@
       var lbl = labels[c] ? (labels[c].length>46 ? labels[c].slice(0,46)+"…" : labels[c]) : ("کد "+c);
       sel.appendChild(new Option(c+" — "+lbl, c));
     });
-    sel.value = params.code || "";
+    sel.value = exploreParams.code || "";
+  }
+
+  function renderChartTitle(){
+    var major = exploreParams.major || "9";
+    var code = exploreParams.code || "";
+    var breakdown = exploreParams.breakdown || "age_band";
+    var codeLbl = "";
+    if(code){
+      var labels = codeLabelMap();
+      var lbl = labels[code] || ("کد "+code);
+      codeLbl = " (" + lbl + ")";
+    }
+    document.getElementById("chart_title").textContent = (MAJOR_LABELS[major]||major) + codeLbl + " — به تفکیک " + (DIM_LABELS[breakdown]||breakdown);
+  }
+
+  function renderTiles(){
+    var s = computeAvg(sharedFilters, exploreParams.major || "9", exploreParams.code || "");
+    document.getElementById("tile_hours").textContent = s.avg_hours===null?"—":fmtNum(s.avg_hours);
+    document.getElementById("tile_minutes").textContent = s.avg_minutes===null?"—":fmtNum(s.avg_minutes);
+    document.getElementById("tile_n").textContent = fmtNum(s.total_n);
+    document.getElementById("tile_pop").textContent = fmtNum(s.total_weighted_pop);
   }
 
   function renderTable(){
@@ -529,50 +697,104 @@
       .on("mouseleave", function(){ tooltip.style.opacity = 0; });
   }
 
-  function syncControls(){
-    SIMPLE_FIELDS.concat(["major","breakdown","splitBy"]).forEach(function(f){
-      var el = document.getElementById("f_"+f);
-      if(el) el.value = params[f] || (f==="major" ? "9" : (f==="breakdown" ? "age_band" : ""));
-    });
-  }
-
-  function render(){
-    syncControls();
+  function renderExplore(){
     renderCodeSelect();
     renderChartTitle();
-    renderSummary();
+    renderTiles();
     var rows = renderTable();
     renderLegend(rows);
     renderChart(rows);
   }
 
-  function setParams(partial){
-    Object.keys(partial).forEach(function(k){ params[k] = partial[k]; });
-    render();
-  }
-  function resetParams(){ params = JSON.parse(JSON.stringify(DEFAULT_PARAMS)); render(); }
+  // ================= COMPARE RENDER =================
+  var GRP_FIELD_DEFS = [
+    {id:"sex", label:"جنس", opts:[["","همه"],["1","مرد"],["2","زن"]]},
+    {id:"age_band", label:"گروه سنی", opts:[["","همه"],["15-19","۱۵-۱۹"],["20-24","۲۰-۲۴"],["25-29","۲۵-۲۹"],["30-34","۳۰-۳۴"],["35-39","۳۵-۳۹"],["40-44","۴۰-۴۴"],["45-49","۴۵-۴۹"],["50-54","۵۰-۵۴"],["55-59","۵۵-۵۹"],["60-64","۶۰-۶۴"],["65-69","۶۵-۶۹"],["70-74","۷۰-۷۴"],["75-79","۷۵-۷۹"],["80-84","۸۰-۸۴"],["85-89","۸۵-۸۹"],["90-94","۹۰-۹۴"],["95+","۹۵ به بالا"]]},
+    {id:"marital", label:"وضعیت تأهل", opts:[["","همه"],["1","متأهل"],["2","بی‌همسر (فوت)"],["3","بی‌همسر (طلاق)"],["4","هرگز ازدواج نکرده"]]},
+    {id:"employed", label:"اشتغال فرد", opts:[["","همه"],["True","شاغل"],["False","غیرشاغل"]]},
+    {id:"spouse_sex", label:"جنس همسر", opts:[["","همه"],["1","مرد"],["2","زن"]]},
+    {id:"spouse_marital", label:"تأهل همسر", opts:[["","همه"],["1","متأهل"],["2","بی‌همسر (فوت)"],["3","بی‌همسر (طلاق)"],["4","هرگز ازدواج نکرده"]]},
+    {id:"spouse_employed", label:"اشتغال همسر", opts:[["","همه"],["True","شاغل"],["False","غیرشاغل"]]},
+    {id:"wave", label:"سال (موج)", opts:[["","همه"],["1387-1388","۱۳۸۷-۱۳۸۸"],["1393-1394","۱۳۹۳-۱۳۹۴"],["1398-1399","۱۳۹۸-۱۳۹۹"],["1403-1404","۱۴۰۳-۱۴۰۴"]]},
+    {id:"season", label:"فصل", opts:[["","همه"],["بهار","بهار"],["تابستان","تابستان"],["پاییز","پاییز"],["زمستان","زمستان"]]}
+  ];
 
-  function setupControl(id, paramName){
+  function buildGroupControls(container, groupObj, onChange){
+    container.replaceChildren();
+    GRP_FIELD_DEFS.forEach(function(def){
+      var field = document.createElement("div"); field.className = "field"; field.style.marginBottom="6px";
+      var span = document.createElement("span"); span.textContent = def.label;
+      var sel = document.createElement("select");
+      def.opts.forEach(function(o){ sel.appendChild(new Option(o[1], o[0])); });
+      sel.value = groupObj[def.id] || "";
+      sel.onchange = function(){ groupObj[def.id] = sel.value || null; onChange(); };
+      field.appendChild(span); field.appendChild(sel);
+      container.appendChild(field);
+    });
+  }
+
+  function renderCompare(){
+    var major = exploreParams.major || "9";
+    var code = exploreParams.code || "";
+    var ra = computeAvg(groupA, major, code);
+    var rb = computeAvg(groupB, major, code);
+
+    document.getElementById("grpA_desc").textContent = describeFilters(groupA);
+    document.getElementById("grpB_desc").textContent = describeFilters(groupB);
+    document.getElementById("h2h_a_hours").textContent = ra.avg_hours===null ? "—" : fmtNum1(ra.avg_hours);
+    document.getElementById("h2h_b_hours").textContent = rb.avg_hours===null ? "—" : fmtNum1(rb.avg_hours);
+    document.getElementById("h2h_a_meta").textContent = "جمعیت وزن‌دار: "+fmtNum(ra.total_weighted_pop)+" — نمونه: "+fmtNum(ra.total_n);
+    document.getElementById("h2h_b_meta").textContent = "جمعیت وزن‌دار: "+fmtNum(rb.total_weighted_pop)+" — نمونه: "+fmtNum(rb.total_n);
+
+    var va = ra.avg_hours || 0, vb = rb.avg_hours || 0;
+    var total = va+vb;
+    var pa = total>0 ? (va/total*100) : 50;
+    var pb = total>0 ? (vb/total*100) : 50;
+    if(total===0){ pa=0; pb=0; }
+    var segA = document.getElementById("h2h_bar_a"), segB = document.getElementById("h2h_bar_b");
+    segA.style.width = pa+"%"; segB.style.width = pb+"%";
+    segA.textContent = va ? fmtNum1(va)+" س" : "";
+    segB.textContent = vb ? fmtNum1(vb)+" س" : "";
+  }
+
+  // ================= WIRING =================
+  function renderAll(){
+    renderOverview();
+    if(currentMode === "explore") renderExplore(); else renderCompare();
+  }
+
+  function setupSharedFilter(id, key){
     var el = document.getElementById(id);
-    if(!el) return;
-    el.onchange = function(){ var v = {}; v[paramName] = el.value || null; setParams(v); };
+    el.onchange = function(){ sharedFilters[key] = el.value || null; renderAll(); };
   }
-  SIMPLE_FIELDS.forEach(function(f){ setupControl("f_"+f, f); });
-  setupControl("f_major","major");
-  setupControl("f_breakdown","breakdown");
-  setupControl("f_splitby","splitBy");
-  document.getElementById("f_code").onchange = function(){ setParams({code: this.value || null}); };
+  FILTER_FIELDS.forEach(function(f){ setupSharedFilter("f_"+f, f); });
 
-  document.getElementById("preset1").onclick = function(){
-    setParams({sex:"2", marital:"1", employed:null, spouse_sex:null, spouse_marital:null, spouse_employed:null, season:null, wave:null, major:"9", code:null, breakdown:"age_band", splitBy:null});
+  document.getElementById("resetBtn").onclick = function(){
+    FILTER_FIELDS.forEach(function(f){ sharedFilters[f] = null; document.getElementById("f_"+f).value = ""; });
+    renderAll();
   };
-  document.getElementById("preset2").onclick = function(){
-    setParams({sex:"1", marital:"1", employed:null, spouse_sex:null, spouse_marital:null, spouse_employed:null, season:null, wave:null, major:"4", code:null, breakdown:"spouse_employed", splitBy:null});
+
+  document.getElementById("f_major").onchange = function(){ exploreParams.major = this.value; renderAll(); };
+  document.getElementById("f_code").onchange = function(){ exploreParams.code = this.value || null; renderAll(); };
+  document.getElementById("f_breakdown").onchange = function(){ exploreParams.breakdown = this.value; renderAll(); };
+  document.getElementById("f_splitby").onchange = function(){ exploreParams.splitBy = this.value || null; renderAll(); };
+
+  document.getElementById("mode_explore_btn").onclick = function(){
+    currentMode = "explore";
+    this.classList.add("active");
+    document.getElementById("mode_compare_btn").classList.remove("active");
+    document.getElementById("explore_body").hidden = false;
+    document.getElementById("compare_body").hidden = true;
+    renderAll();
   };
-  document.getElementById("preset3").onclick = function(){
-    setParams({sex:null, marital:null, employed:null, spouse_sex:null, spouse_marital:null, spouse_employed:null, season:null, wave:null, major:"9", code:null, breakdown:"season", splitBy:"wave"});
+  document.getElementById("mode_compare_btn").onclick = function(){
+    currentMode = "compare";
+    this.classList.add("active");
+    document.getElementById("mode_explore_btn").classList.remove("active");
+    document.getElementById("explore_body").hidden = true;
+    document.getElementById("compare_body").hidden = false;
+    renderAll();
   };
-  document.getElementById("resetBtn").onclick = function(){ resetParams(); };
 
   document.getElementById("view_table_btn").onclick = function(){ showView("table"); };
   document.getElementById("view_chart_btn").onclick = function(){ showView("chart"); };
@@ -585,7 +807,7 @@
   }
 
   window.addEventListener("resize", function(){
-    if(!document.getElementById("chart_wrap").hidden) renderChart(timeBreakdown());
+    if(currentMode==="explore" && !document.getElementById("chart_wrap").hidden) renderChart(timeBreakdown());
   });
 
   // ---- load data ----
@@ -608,7 +830,9 @@
     POP = results[0]; ACT = results[1]; CODEBOOK = results[2];
     document.getElementById("status").hidden = true;
     document.getElementById("app").hidden = false;
-    render();
+    buildGroupControls(document.getElementById("grpA_controls"), groupA, renderAll);
+    buildGroupControls(document.getElementById("grpB_controls"), groupB, renderAll);
+    renderAll();
   }).catch(function(err){
     document.getElementById("status").textContent = "خطا در بارگذاری داده: " + err.message;
   });
