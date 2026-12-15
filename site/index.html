@@ -10,9 +10,10 @@
 <style>
   :root{
     --bg:#fbfbfc; --panel:#ffffff; --panel-2:#f4f5f7; --fg:#191a1e; --fg-muted:#6b6d78;
-    --border:#e7e8ec; --accent:#191a1e; --accent-fg:#ffffff;
+    --border:#e2e3e8; --accent:#191a1e; --accent-fg:#ffffff;
     --men:#4C6EF5; --men-soft:#edf0fe;
     --women:#F06595; --women-soft:#fdeef4;
+    --warn:#e03131;
     --shadow: 0 1px 2px rgba(20,20,30,.04), 0 8px 24px -12px rgba(20,20,30,.10);
     --shadow-sm: 0 1px 2px rgba(20,20,30,.06);
     --radius: 16px;
@@ -21,18 +22,20 @@
   @media (prefers-color-scheme: dark){
     :root{
       --bg:#111114; --panel:#1a1a1f; --panel-2:#212126; --fg:#f0f0f2; --fg-muted:#9b9ca6;
-      --border:#2b2b32; --accent:#f0f0f2; --accent-fg:#111114;
+      --border:#2e2e35; --accent:#f0f0f2; --accent-fg:#111114;
       --men:#748ffc; --men-soft:#1e2342;
       --women:#f783ac; --women-soft:#3a1f2a;
+      --warn:#ff6b6b;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.55);
       --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
     }
   }
   *{ box-sizing:border-box; }
   body{ margin:0; background:var(--bg); color:var(--fg); font-family:var(--font); direction:rtl; -webkit-font-smoothing:antialiased; }
-  #root{ max-width:1220px; margin:0 auto; padding:32px 20px 70px; }
+  #root{ max-width:1240px; margin:0 auto; padding:32px 20px 70px; }
 
   header.top{ margin-bottom:26px; }
+  .dedication{ font-size:12.5px; font-weight:700; color:var(--fg-muted); letter-spacing:.02em; margin:0 0 6px; }
   h1{ font-size:24px; font-weight:800; margin:0 0 6px; letter-spacing:-.01em; }
   .subtitle{ color:var(--fg-muted); font-size:13.5px; margin:0; }
   .subtitle a{ color:var(--men); text-decoration:none; font-weight:600; }
@@ -40,26 +43,51 @@
 
   .card{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); }
   .section{ margin-bottom:26px; }
-  .section-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+  .section-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
   .section-head h2{ font-size:16.5px; font-weight:700; margin:0; }
   .section-head .hint{ font-size:12.5px; color:var(--fg-muted); }
 
-  /* ---- overview ---- */
-  .legend-row{ display:flex; gap:18px; font-size:12.5px; color:var(--fg-muted); margin-bottom:16px; }
+  .head-tools{ display:flex; align-items:center; gap:8px; }
+  .pill-toggle{ display:flex; gap:4px; background:var(--panel-2); padding:3px; border-radius:9px; }
+  .pill-btn{ font-family:inherit; font-size:12px; font-weight:600; padding:6px 13px; border-radius:7px; border:none; background:transparent; color:var(--fg-muted); cursor:pointer; transition:all .12s; }
+  .pill-btn.active{ background:var(--panel); color:var(--fg); box-shadow:var(--shadow-sm); }
+  .icon-btn{ display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:var(--panel); color:var(--fg-muted); cursor:pointer; }
+  .icon-btn:hover{ color:var(--fg); border-color:var(--fg-muted); }
+  .icon-btn svg{ width:16px; height:16px; }
+
+  .legend-row{ display:flex; gap:18px; font-size:12.5px; color:var(--fg-muted); margin-bottom:14px; }
   .legend-row .dot{ width:10px; height:10px; border-radius:3px; display:inline-block; margin-left:6px; vertical-align:-1px; }
+
+  .flip-stage-wrap{ perspective:1000px; }
+  .flip-stage{ transform-style:preserve-3d; }
+
+  /* ---- filters: multi-select ---- */
+  .filters-bar{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; align-items:flex-start; }
+  .ms{ position:relative; }
+  .ms-btn{ font-family:inherit; font-size:12.5px; font-weight:600; padding:8px 13px; border-radius:9px; border:1px solid var(--border); background:var(--panel-2); color:var(--fg); cursor:pointer; min-width:120px; text-align:right; white-space:nowrap; }
+  .ms-btn:hover{ border-color:var(--fg-muted); }
+  .ms-panel{ position:absolute; top:calc(100% + 6px); right:0; z-index:30; background:var(--panel); border:1px solid var(--border); border-radius:11px; box-shadow:var(--shadow); padding:8px; min-width:180px; max-height:260px; overflow:auto; }
+  .ms-opt{ display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:7px; font-size:12.5px; cursor:pointer; white-space:nowrap; }
+  .ms-opt:hover{ background:var(--panel-2); }
+  .ms-opt input{ cursor:pointer; }
+  .ms-warn{ font-size:11px; color:var(--warn); margin-top:4px; max-width:200px; min-height:0; }
+  .btn{ font-family:inherit; font-size:12px; font-weight:600; padding:8px 13px; border-radius:9px; border:1px solid var(--border); background:var(--panel); color:var(--fg); cursor:pointer; align-self:flex-start; }
+  .btn:hover{ border-color:var(--fg-muted); }
+
+  /* ---- overview ---- */
   .ov-table{ padding:8px 6px; }
   .ov-row{ display:grid; grid-template-columns:168px 1fr; gap:14px; align-items:center; padding:11px 16px; border-radius:12px; transition:background .12s; }
   .ov-row:hover{ background:var(--panel-2); }
   .ov-label{ display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:600; }
-  .ov-dot{ width:11px; height:11px; border-radius:50%; flex:none; box-shadow:0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
+  .ov-dot{ width:11px; height:11px; border-radius:50%; flex:none; }
   .ov-bars{ display:flex; flex-direction:column; gap:6px; }
-  .ov-bartrack{ position:relative; height:17px; background:var(--panel-2); border-radius:999px; overflow:visible; }
+  .ov-bartrack{ position:relative; height:17px; background:var(--panel-2); border-radius:999px; }
   .ov-bar{ position:absolute; top:0; right:0; height:100%; border-radius:999px; min-width:3px; transition:width .35s cubic-bezier(.2,.8,.2,1); }
   .ov-bar.men{ background:linear-gradient(90deg, var(--men), color-mix(in srgb, var(--men) 75%, white)); }
   .ov-bar.women{ background:linear-gradient(90deg, var(--women), color-mix(in srgb, var(--women) 75%, white)); }
   .ov-val{ position:absolute; top:0; height:100%; display:flex; align-items:center; font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--fg); padding:0 4px; white-space:nowrap; }
 
-  /* ---- explore / compare card ---- */
+  /* ---- explore mode ---- */
   .mode-switch{ display:flex; gap:6px; background:var(--panel-2); padding:4px; border-radius:11px; width:fit-content; margin-bottom:18px; }
   .mode-btn{ font-family:inherit; font-size:12.5px; font-weight:600; padding:8px 16px; border-radius:8px; border:none; background:transparent; color:var(--fg-muted); cursor:pointer; transition:all .12s; }
   .mode-btn.active{ background:var(--panel); color:var(--fg); box-shadow:var(--shadow-sm); }
@@ -70,32 +98,19 @@
   .field select{ font-family:inherit; font-size:13px; padding:8px 12px; border-radius:9px; border:1px solid var(--border); background:var(--panel-2); color:var(--fg); min-width:150px; cursor:pointer; }
   .field select:focus{ outline:2px solid var(--men); outline-offset:1px; }
 
-  .explore-grid{ display:grid; grid-template-columns:250px 1fr; gap:20px; align-items:start; }
-  @media (max-width:760px){ .explore-grid, .compare-grid{ grid-template-columns:1fr !important; } }
-
-  .filters{ background:var(--panel-2); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:12px; }
-  .filters .grp-title{ font-size:11.5px; font-weight:800; color:var(--fg-muted); text-transform:uppercase; letter-spacing:.02em; margin:4px 0 -2px; }
-  .filters select{ width:100%; }
-  .btn{ font-family:inherit; font-size:12px; font-weight:600; padding:8px 12px; border-radius:9px; border:1px solid var(--border); background:var(--panel); color:var(--fg); cursor:pointer; }
-  .btn:hover{ border-color:var(--fg-muted); }
-
   .tiles{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:16px; }
   .tile{ background:var(--panel-2); border-radius:13px; padding:14px 16px; border-right:4px solid var(--men); }
   .tile .big{ font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
   .tile .lbl{ font-size:11.5px; color:var(--fg-muted); margin-top:3px; }
 
-  .view-toggle{ display:flex; gap:8px; margin-bottom:14px; }
-  .view-btn{ font-family:inherit; font-size:12px; font-weight:600; padding:7px 14px; border-radius:8px; border:1px solid var(--border); background:var(--panel); color:var(--fg-muted); cursor:pointer; }
-  .view-btn.active{ background:var(--accent); color:var(--accent-fg); border-color:var(--accent); }
-
-  .tablewrap{ overflow-x:auto; }
+  .tablewrap{ overflow-x:auto; border:1px solid var(--border); border-radius:12px; }
   table.tv{ width:100%; border-collapse:collapse; font-size:13px; }
-  table.tv th, table.tv td{ text-align:right; padding:9px 12px; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums; }
-  table.tv th{ color:var(--fg-muted); font-weight:700; font-size:11.5px; }
+  table.tv th, table.tv td{ text-align:right; padding:9px 12px; border:1px solid var(--border); font-variant-numeric:tabular-nums; }
+  table.tv th{ color:var(--fg-muted); font-weight:700; font-size:11.5px; background:var(--panel-2); }
   table.tv tr:hover td{ background:var(--panel-2); }
   table.tv td.split-cell{ color:var(--fg-muted); font-size:12px; }
 
-  .chart-box{ position:relative; width:100%; min-height:300px; margin-top:10px; }
+  .chart-box{ position:relative; width:100%; min-height:300px; margin-top:0; border:1px solid var(--border); border-radius:12px; padding:14px; background:var(--panel); }
   .chart-box svg{ width:100%; display:block; overflow:visible; }
   .axis text{ fill:var(--fg-muted); font-size:11px; font-family:var(--font); }
   .axis path, .axis line{ stroke:var(--border); }
@@ -106,7 +121,8 @@
   .legend-swatch{ width:10px; height:10px; border-radius:3px; display:inline-block; }
 
   /* ---- compare ---- */
-  .compare-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .compare-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+  @media (max-width:760px){ .compare-grid{ grid-template-columns:1fr; } }
   .grp-panel{ border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; }
   .grp-panel.a{ background:var(--men-soft); border:1px solid color-mix(in srgb, var(--men) 30%, transparent); }
   .grp-panel.b{ background:var(--women-soft); border:1px solid color-mix(in srgb, var(--women) 30%, transparent); }
@@ -114,20 +130,9 @@
   .grp-panel h3 .sw{ width:12px; height:12px; border-radius:4px; }
   .grp-panel.a h3 .sw{ background:var(--men); }
   .grp-panel.b h3 .sw{ background:var(--women); }
-  .grp-panel select{ width:100%; font-family:inherit; font-size:12.5px; padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--panel); color:var(--fg); }
+  .grp-fields{ display:flex; flex-wrap:wrap; gap:8px; }
+  .grp-panel .ms-btn{ background:var(--panel); }
   .grp-desc{ font-size:12px; color:var(--fg-muted); min-height:16px; }
-
-  .headtohead{ margin-top:22px; }
-  .h2h-row{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:14px; margin-bottom:10px; }
-  .h2h-num{ text-align:center; }
-  .h2h-num .v{ font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; }
-  .h2h-num .l{ font-size:12px; color:var(--fg-muted); margin-top:2px; }
-  .h2h-vs{ font-size:12px; color:var(--fg-muted); font-weight:700; }
-  .h2h-bar{ display:flex; height:30px; border-radius:999px; overflow:hidden; background:var(--panel-2); }
-  .h2h-seg{ display:flex; align-items:center; font-size:12px; font-weight:700; color:#fff; padding:0 10px; transition:width .35s cubic-bezier(.2,.8,.2,1); white-space:nowrap; overflow:hidden; }
-  .h2h-seg.a{ background:var(--men); justify-content:flex-end; }
-  .h2h-seg.b{ background:var(--women); justify-content:flex-start; }
-  .h2h-meta{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--fg-muted); margin-top:6px; }
 
   .notes{ margin-top:26px; font-size:12.5px; color:var(--fg-muted); line-height:2; padding:18px 20px; }
   .notes b{ color:var(--fg); }
@@ -139,6 +144,7 @@
 <body>
 <div id="root">
   <header class="top">
+    <div class="dedication">للحق — دفتر آسیب‌های اجتماعی</div>
     <h1>داشبورد تعاملی بودجه زمان ایران</h1>
     <p class="subtitle">طرح آمارگیری گذران وقت در مناطق شهری، مرکز آمار ایران — داده پردازش‌شده از <a href="https://github.com/salimimd1989/timeuse" target="_blank" rel="noopener">salimimd1989/timeuse</a></p>
   </header>
@@ -150,70 +156,36 @@
     <section class="section">
       <div class="section-head">
         <h2>نمای کلی: میانگین ساعت در روز برای هر ۹ گروه فعالیت</h2>
-        <span class="hint" id="ov_hint">بر اساس فیلترهای زیر</span>
-      </div>
-      <div class="card ov-table" id="overview_wrap">
-        <div class="legend-row">
-          <span><span class="dot" style="background:var(--men)"></span>مردان</span>
-          <span><span class="dot" style="background:var(--women)"></span>زنان</span>
+        <div class="head-tools">
+          <span class="hint" id="ov_hint"></span>
+          <div class="pill-toggle">
+            <button class="pill-btn active" id="ov_table_btn" type="button">جدول</button>
+            <button class="pill-btn" id="ov_chart_btn" type="button">نمودار</button>
+          </div>
+          <button class="icon-btn" id="ov_download_btn" type="button" title="دانلود">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          </button>
         </div>
-        <div id="overview_rows"></div>
       </div>
 
-      <div class="filters" id="shared_filters" style="margin-top:14px; display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px;">
-        <div class="field"><span>جنس</span>
-          <select id="f_sex"><option value="">همه</option><option value="1">مرد</option><option value="2">زن</option></select>
+      <div class="flip-stage-wrap"><div class="flip-stage" id="ov_stage">
+        <div class="card ov-table" id="ov_table_wrap">
+          <div class="legend-row">
+            <span><span class="dot" style="background:var(--men)"></span>مردان</span>
+            <span><span class="dot" style="background:var(--women)"></span>زنان</span>
+          </div>
+          <div id="overview_rows"></div>
         </div>
-        <div class="field"><span>گروه سنی</span>
-          <select id="f_age_band">
-            <option value="">همه</option>
-            <option value="15-19">۱۵-۱۹</option><option value="20-24">۲۰-۲۴</option><option value="25-29">۲۵-۲۹</option>
-            <option value="30-34">۳۰-۳۴</option><option value="35-39">۳۵-۳۹</option><option value="40-44">۴۰-۴۴</option>
-            <option value="45-49">۴۵-۴۹</option><option value="50-54">۵۰-۵۴</option><option value="55-59">۵۵-۵۹</option>
-            <option value="60-64">۶۰-۶۴</option><option value="65-69">۶۵-۶۹</option><option value="70-74">۷۰-۷۴</option>
-            <option value="75-79">۷۵-۷۹</option><option value="80-84">۸۰-۸۴</option><option value="85-89">۸۵-۸۹</option>
-            <option value="90-94">۹۰-۹۴</option><option value="95+">۹۵ به بالا</option>
-          </select>
+        <div class="chart-box" id="ov_chart_wrap" hidden>
+          <svg id="ov_chart_svg" role="img" aria-label="نمودار ستونی میانگین ساعت بر حسب گروه فعالیت و جنس"></svg>
+          <div class="tooltip" id="ov_tooltip"></div>
+          <div class="legend" id="ov_legend"></div>
         </div>
-        <div class="field"><span>وضعیت تأهل</span>
-          <select id="f_marital">
-            <option value="">همه</option><option value="1">دارای همسر</option><option value="2">بی‌همسر (فوت همسر)</option>
-            <option value="3">بی‌همسر (طلاق)</option><option value="4">هرگز ازدواج نکرده</option>
-          </select>
-        </div>
-        <div class="field"><span>اشتغال فرد</span>
-          <select id="f_employed"><option value="">همه</option><option value="True">بله</option><option value="False">خیر</option></select>
-        </div>
-        <div class="field"><span>جنس همسر</span>
-          <select id="f_spouse_sex"><option value="">همه</option><option value="1">مرد</option><option value="2">زن</option></select>
-        </div>
-        <div class="field"><span>وضعیت تأهل همسر</span>
-          <select id="f_spouse_marital">
-            <option value="">همه</option><option value="1">دارای همسر</option><option value="2">بی‌همسر (فوت همسر)</option>
-            <option value="3">بی‌همسر (طلاق)</option><option value="4">هرگز ازدواج نکرده</option>
-          </select>
-        </div>
-        <div class="field"><span>اشتغال همسر</span>
-          <select id="f_spouse_employed"><option value="">همه</option><option value="True">بله</option><option value="False">خیر</option></select>
-        </div>
-        <div class="field"><span>سال (موج طرح)</span>
-          <select id="f_wave">
-            <option value="">همه</option>
-            <option value="1387-1388">۱۳۸۷-۱۳۸۸ (فقط جمعیت)</option>
-            <option value="1393-1394">۱۳۹۳-۱۳۹۴ (فقط جمعیت)</option>
-            <option value="1398-1399">۱۳۹۸-۱۳۹۹</option>
-            <option value="1403-1404">۱۴۰۳-۱۴۰۴</option>
-          </select>
-        </div>
-        <div class="field"><span>فصل</span>
-          <select id="f_season">
-            <option value="">همه</option><option value="بهار">بهار</option><option value="تابستان">تابستان</option>
-            <option value="پاییز">پاییز</option><option value="زمستان">زمستان</option>
-          </select>
-        </div>
-        <div class="field" style="justify-content:flex-end;"><span>&nbsp;</span>
-          <button class="btn" id="resetBtn" type="button">پاک‌کردن فیلترها</button>
-        </div>
+      </div></div>
+
+      <div class="card" style="padding:16px; margin-top:14px;">
+        <div class="filters-bar" id="shared_filters"></div>
+        <button class="btn" id="resetBtn" type="button" style="margin-top:10px;">پاک‌کردن فیلترها</button>
       </div>
     </section>
 
@@ -281,22 +253,29 @@
           <div class="tile"><div class="big" id="tile_pop">—</div><div class="lbl">جمعیت وزن‌دار این فیلتر</div></div>
         </div>
 
-        <h3 id="chart_title" style="font-size:14.5px; font-weight:700; margin:0 0 12px;"></h3>
-
-        <div class="view-toggle">
-          <button type="button" class="view-btn active" id="view_table_btn">جدول</button>
-          <button type="button" class="view-btn" id="view_chart_btn">نمودار</button>
+        <div class="section-head">
+          <h3 id="chart_title" style="font-size:14.5px; font-weight:700; margin:0;"></h3>
+          <div class="head-tools">
+            <div class="pill-toggle">
+              <button class="pill-btn active" id="view_table_btn" type="button">جدول</button>
+              <button class="pill-btn" id="view_chart_btn" type="button">نمودار</button>
+            </div>
+            <button class="icon-btn" id="ex_download_btn" type="button" title="دانلود">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            </button>
+          </div>
         </div>
 
-        <div class="tablewrap" id="table_wrap">
-          <table class="tv"><thead id="table_head"></thead><tbody id="table_body"></tbody></table>
-        </div>
-
-        <div class="chart-box" id="chart_wrap" hidden>
-          <svg id="chart_svg" role="img" aria-label="نمودار میله‌ای میانگین دقیقه در روز"></svg>
-          <div class="tooltip" id="tooltip"></div>
-          <div class="legend" id="legend"></div>
-        </div>
+        <div class="flip-stage-wrap"><div class="flip-stage" id="ex_stage">
+          <div class="tablewrap" id="table_wrap">
+            <table class="tv"><thead id="table_head"></thead><tbody id="table_body"></tbody></table>
+          </div>
+          <div class="chart-box" id="chart_wrap" hidden>
+            <svg id="chart_svg" role="img" aria-label="نمودار ستونی میانگین دقیقه در روز"></svg>
+            <div class="tooltip" id="tooltip"></div>
+            <div class="legend" id="legend"></div>
+          </div>
+        </div></div>
       </div>
 
       <!-- compare mode body -->
@@ -304,31 +283,39 @@
         <div class="compare-grid">
           <div class="grp-panel a">
             <h3><span class="sw"></span>گروه الف</h3>
-            <div id="grpA_controls"></div>
+            <div class="grp-fields" id="grpA_controls"></div>
             <div class="grp-desc" id="grpA_desc"></div>
           </div>
           <div class="grp-panel b">
             <h3><span class="sw"></span>گروه ب</h3>
-            <div id="grpB_controls"></div>
+            <div class="grp-fields" id="grpB_controls"></div>
             <div class="grp-desc" id="grpB_desc"></div>
           </div>
         </div>
 
-        <div class="headtohead">
-          <div class="h2h-row">
-            <div class="h2h-num"><div class="v" id="h2h_a_hours">—</div><div class="l">ساعت در روز — گروه الف</div></div>
-            <div class="h2h-vs">در برابر</div>
-            <div class="h2h-num"><div class="v" id="h2h_b_hours">—</div><div class="l">ساعت در روز — گروه ب</div></div>
-          </div>
-          <div class="h2h-bar">
-            <div class="h2h-seg a" id="h2h_bar_a"></div>
-            <div class="h2h-seg b" id="h2h_bar_b"></div>
-          </div>
-          <div class="h2h-meta">
-            <span id="h2h_a_meta"></span>
-            <span id="h2h_b_meta"></span>
+        <div class="section-head">
+          <h3 style="font-size:14.5px; font-weight:700; margin:0;">نتیجه‌ی مقایسه</h3>
+          <div class="head-tools">
+            <div class="pill-toggle">
+              <button class="pill-btn active" id="cmp_table_btn" type="button">جدول</button>
+              <button class="pill-btn" id="cmp_chart_btn" type="button">نمودار</button>
+            </div>
+            <button class="icon-btn" id="cmp_download_btn" type="button" title="دانلود">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            </button>
           </div>
         </div>
+
+        <div class="flip-stage-wrap"><div class="flip-stage" id="cmp_stage">
+          <div class="tablewrap" id="cmp_table_wrap">
+            <table class="tv"><thead id="cmp_table_head"></thead><tbody id="cmp_table_body"></tbody></table>
+          </div>
+          <div class="chart-box" id="cmp_chart_wrap" hidden>
+            <svg id="cmp_chart_svg" role="img" aria-label="نمودار ستونی مقایسه‌ی دو گروه"></svg>
+            <div class="tooltip" id="cmp_tooltip"></div>
+            <div class="legend" id="cmp_legend"></div>
+          </div>
+        </div></div>
       </div>
     </section>
 
@@ -337,7 +324,8 @@
       <br><b>اشتغال</b> (فرد و همسر) از ستون رسمی اشتغال فرم ۲ گرفته شده، نه از حدس روی کد «وضع فعالیت» — و تنها به معنای «شاغل / غیرشاغل» است، نه تفکیک دقیق «خانه‌دار» یا دلایل دیگر عدم اشتغال.
       <br><b>همسر</b> فقط برای زوجِ «سرپرست + همسرِ سرپرست» لینک شده؛ زوج‌های دیگر داخل خانواده‌ی گسترده لینک نشده‌اند.
       <br>جمعیت مرجع فقط پاسخگویانی هستند که دفترچه‌ی فعالیت (فرم ۲، افراد ۱۵ ساله و بیشتر) را تکمیل کرده‌اند.
-      <br><b>موج‌های ۱۳۸۷-۱۳۸۸ و ۱۳۹۳-۱۳۹۴</b> کدگذاری فعالیت‌های متفاوتی دارند، پس فقط در نمای جمعیتی داده دارند و در نمودار/جدول فعالیت خالی نمایش داده می‌شوند. وزن فردی موج ۱۳۸۷-۱۳۸۸ هم در مقیاسی متفاوت از موج‌های دیگر است؛ ستون «جمعیت وزن‌دار» آن را با موج‌های دیگر مقایسه‌ی مطلق نکنید (میانگین‌های ساعت در روز درست و قابل‌مقایسه‌اند).
+      <br><b>موج‌های ۱۳۸۷-۱۳۸۸ و ۱۳۹۳-۱۳۹۴</b> کدگذاری فعالیت‌های متفاوتی دارند، پس فقط در نمای جمعیتی داده دارند و در نمودار/جدول فعالیت خالی نمایش داده می‌شوند. به همین دلیل این دو موج را نمی‌توان هم‌زمان با موج‌های دیگر انتخاب کرد. وزن فردی موج ۱۳۸۷-۱۳۸۸ هم در مقیاسی متفاوت از موج‌های دیگر است؛ ستون «جمعیت وزن‌دار» آن را با موج‌های دیگر مقایسه‌ی مطلق نکنید (میانگین‌های ساعت در روز درست و قابل‌مقایسه‌اند).
+      <br>هر ترکیب «موج + فصل» در داده یک سرشماری جمعیتی مستقل است (در کل ۱۶ ترکیب). عدد «جمعیت وزن‌دار» همیشه <b>میانگینِ این سرشماری‌های منتخب</b> را نشان می‌دهد، نه جمعِ ساده‌ی آن‌ها — در غیر این‌صورت وقتی چند موج/فصل با هم انتخاب شوند، عدد جمعیت به‌اشتباه چندبرابر می‌شد. میانگین ساعت در روز از این مسئله اثر نمی‌گیرد و همیشه صحیح است.
     </div>
 
     <footer>داده و کد منبع: <a href="https://github.com/salimimd1989/timeuse" target="_blank" rel="noopener">github.com/salimimd1989/timeuse</a></footer>
@@ -357,17 +345,42 @@
   var DIM_LABELS = {age_band:"گروه سنی", sex:"جنس", marital:"وضعیت تأهل", employed:"اشتغال فرد", spouse_employed:"اشتغال همسر", season:"فصل", wave:"سال (موج طرح)"};
   var FILTER_FIELDS = ["sex","age_band","marital","employed","spouse_sex","spouse_marital","spouse_employed","season","wave"];
   var SEASON_ORDER = ["بهار","تابستان","پاییز","زمستان"];
+  var RESTRICTED_WAVES = ["1387-1388","1393-1394"];
+  var WAVE_WARN_MSG = "داده‌ها یکسان نیست؛ این سال را فقط می‌توانید به‌تنهایی انتخاب کنید.";
+
+  var AGE_OPTS = [["15-19","۱۵-۱۹"],["20-24","۲۰-۲۴"],["25-29","۲۵-۲۹"],["30-34","۳۰-۳۴"],["35-39","۳۵-۳۹"],["40-44","۴۰-۴۴"],
+    ["45-49","۴۵-۴۹"],["50-54","۵۰-۵۴"],["55-59","۵۵-۵۹"],["60-64","۶۰-۶۴"],["65-69","۶۵-۶۹"],["70-74","۷۰-۷۴"],
+    ["75-79","۷۵-۷۹"],["80-84","۸۰-۸۴"],["85-89","۸۵-۸۹"],["90-94","۹۰-۹۴"],["95+","۹۵ به بالا"]];
+  var SEX_OPTS = [["1","مرد"],["2","زن"]];
+  var MARITAL_OPTS = [["1","متأهل"],["2","بی‌همسر (فوت همسر)"],["3","بی‌همسر (طلاق)"],["4","هرگز ازدواج نکرده"]];
+  var BOOL_OPTS = [["True","بله"],["False","خیر"]];
+  var WAVE_OPTS = [["1387-1388","۱۳۸۷-۱۳۸۸ (فقط جمعیت)"],["1393-1394","۱۳۹۳-۱۳۹۴ (فقط جمعیت)"],["1398-1399","۱۳۹۸-۱۳۹۹"],["1403-1404","۱۴۰۳-۱۴۰۴"]];
+  var SEASON_OPTS = [["بهار","بهار"],["تابستان","تابستان"],["پاییز","پاییز"],["زمستان","زمستان"]];
+
+  var FIELD_DEFS = [
+    {id:"sex", label:"جنس", opts:SEX_OPTS},
+    {id:"age_band", label:"گروه سنی", opts:AGE_OPTS},
+    {id:"marital", label:"وضعیت تأهل", opts:MARITAL_OPTS},
+    {id:"employed", label:"اشتغال فرد", opts:BOOL_OPTS},
+    {id:"spouse_sex", label:"جنس همسر", opts:SEX_OPTS},
+    {id:"spouse_marital", label:"تأهل همسر", opts:MARITAL_OPTS},
+    {id:"spouse_employed", label:"اشتغال همسر", opts:BOOL_OPTS},
+    {id:"wave", label:"سال (موج)", opts:WAVE_OPTS, wave:true},
+    {id:"season", label:"فصل", opts:SEASON_OPTS}
+  ];
 
   var POP = [], ACT = [], CODEBOOK = [];
 
-  // shared sidebar filters (used by Overview + Explore mode)
-  var sharedFilters = {sex:null, age_band:null, marital:null, employed:null, spouse_sex:null, spouse_marital:null, spouse_employed:null, season:null, wave:null};
-  // explore-mode-only extras
+  function emptyFilterSet(){
+    return {sex:[], age_band:[], marital:[], employed:[], spouse_sex:[], spouse_marital:[], spouse_employed:[], season:[], wave:[]};
+  }
+  var sharedFilters = emptyFilterSet();
   var exploreParams = { major:"9", code:null, breakdown:"age_band", splitBy:null };
-  // compare-mode groups (independent of sharedFilters)
-  var groupA = {sex:null, age_band:null, marital:null, employed:null, spouse_sex:null, spouse_marital:null, spouse_employed:null, season:null, wave:null};
-  var groupB = {sex:null, age_band:null, marital:null, employed:null, spouse_sex:null, spouse_marital:null, spouse_employed:null, season:null, wave:null};
+  var groupA = emptyFilterSet();
+  var groupB = emptyFilterSet();
   var currentMode = "explore";
+
+  function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#4C6EF5"; }
 
   function labelFor(dim, val){
     if(val===""||val===null||val===undefined) return "نامشخص";
@@ -387,28 +400,38 @@
     if(dim==="season"){ return keys.slice().sort(function(a,b){ return SEASON_ORDER.indexOf(a)-SEASON_ORDER.indexOf(b); }); }
     return keys.slice().sort();
   }
+  // filter values are arrays now: [] = no filter (match all); non-empty = must be included
   function matchesFilters(row, p, skipFields){
     var skip = skipFields ? (Array.isArray(skipFields) ? skipFields : [skipFields]) : [];
     for(var i=0;i<FILTER_FIELDS.length;i++){
       var f = FILTER_FIELDS[i];
       if(skip.indexOf(f) !== -1) continue;
       var want = p[f];
-      if(!want) continue;
-      if((row[f] || "") !== want) return false;
+      if(!want || !want.length) continue;
+      if(want.indexOf(row[f] || "") === -1) return false;
     }
     return true;
   }
   function fmtNum(x){ return (x===null||x===undefined||isNaN(x)) ? "—" : Number(x).toLocaleString("fa-IR"); }
   function fmtNum1(x){ return (x===null||x===undefined||isNaN(x)) ? "—" : Number(x).toLocaleString("fa-IR",{maximumFractionDigits:1}); }
 
-  // ---- generic avg computation (any filter object, any major/code) ----
+  // ---- generic avg computation ----
+  // Note on population: each (wave, season) combination in the CSVs is an independent
+  // full population snapshot. Summing total_weight across several snapshots (e.g. no
+  // wave/season filter = all 16 wave×season snapshots) would wildly inflate the
+  // "population" figure (it stays correct for the hours/day RATIO, since numerator and
+  // denominator inflate by the same factor, but not for a population headcount shown on
+  // its own). So the displayed population is the raw weighted sum divided by the number
+  // of distinct snapshots actually included - i.e. an average snapshot population.
   function computeAvg(filters, major, code){
     var totalW=0, totalN=0, totalM=0;
+    var snapshots = {};
     for(var i=0;i<POP.length;i++){
       var r = POP[i];
       if(!matchesFilters(r, filters, null)) continue;
       totalW += parseFloat(r.total_weight) || 0;
       totalN += parseInt(r.n_persons,10) || 0;
+      snapshots[(r.wave||"")+"|"+(r.season||"")] = true;
     }
     for(var j=0;j<ACT.length;j++){
       var a = ACT[j];
@@ -417,25 +440,28 @@
       if(!matchesFilters(a, filters, null)) continue;
       totalM += parseFloat(a.total_weighted_minutes) || 0;
     }
+    var nSnapshots = Math.max(1, Object.keys(snapshots).length);
     var avgMin = totalW>0 ? totalM/totalW : null;
     return {
       avg_minutes: avgMin===null ? null : Math.round(avgMin),
       avg_hours: avgMin===null ? null : Math.round(avgMin/60*10)/10,
-      total_n: totalN, total_weighted_pop: Math.round(totalW)
+      total_n: totalN, total_weighted_pop: Math.round(totalW/nSnapshots),
+      n_snapshots: nSnapshots
     };
   }
 
+  function labelsOf(def, arr){
+    return arr.map(function(v){
+      var f = def.opts.filter(function(o){ return o[0]===v; })[0];
+      return f ? f[1] : v;
+    });
+  }
   function describeFilters(f){
     var parts = [];
-    if(f.sex) parts.push(labelFor("sex", f.sex));
-    if(f.age_band) parts.push(f.age_band);
-    if(f.marital) parts.push(labelFor("marital", f.marital));
-    if(f.employed) parts.push(f.employed==="True" ? "شاغل" : "غیرشاغل");
-    if(f.spouse_sex) parts.push("همسر: "+labelFor("sex", f.spouse_sex));
-    if(f.spouse_marital) parts.push("همسرِ "+labelFor("marital", f.spouse_marital));
-    if(f.spouse_employed) parts.push("همسر "+(f.spouse_employed==="True" ? "شاغل" : "غیرشاغل"));
-    if(f.season) parts.push(f.season);
-    if(f.wave) parts.push(f.wave);
+    FIELD_DEFS.forEach(function(def){
+      var arr = f[def.id];
+      if(arr && arr.length) parts.push(def.label+": "+labelsOf(def, arr).join("/"));
+    });
     return parts.length ? parts.join("، ") : "کل جمعیت";
   }
 
@@ -503,27 +529,189 @@
     return map;
   }
 
+  // ================= FLIP EFFECT =================
+  function flipTo(stageEl, renderFn){
+    stageEl.style.transformOrigin = "50% 50%";
+    stageEl.style.transition = "transform .22s ease-in, opacity .22s ease-in";
+    stageEl.style.transform = "rotateX(90deg)";
+    stageEl.style.opacity = "0.15";
+    setTimeout(function(){
+      renderFn();
+      stageEl.style.transition = "none";
+      stageEl.style.transform = "rotateX(-90deg)";
+      stageEl.offsetHeight;
+      requestAnimationFrame(function(){
+        stageEl.style.transition = "transform .22s ease-out, opacity .22s ease-out";
+        stageEl.style.transform = "rotateX(0deg)";
+        stageEl.style.opacity = "1";
+      });
+    }, 220);
+  }
+
+  // ================= DOWNLOAD HELPERS =================
+  function csvEscape(v){
+    v = (v===null||v===undefined) ? "" : String(v);
+    if(/[",\n]/.test(v)) return '"'+v.replace(/"/g,'""')+'"';
+    return v;
+  }
+  function downloadCSV(filename, rows2D){
+    var csv = "﻿"+rows2D.map(function(row){ return row.map(csvEscape).join(","); }).join("\r\n");
+    var blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  }
+  function downloadSVGAsPNG(svgEl, filename){
+    var clone = svgEl.cloneNode(true);
+    var bg = cssVar("--panel");
+    var rect = svgEl.getBoundingClientRect();
+    var w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
+    clone.setAttribute("width", w); clone.setAttribute("height", h);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    var style = document.createElement("style");
+    style.textContent = "text{font-family:Vazirmatn,Tahoma,Arial,sans-serif;}";
+    clone.insertBefore(style, clone.firstChild);
+    var xml = new XMLSerializer().serializeToString(clone);
+    var svgBlob = new Blob([xml], {type:"image/svg+xml;charset=utf-8"});
+    var url = URL.createObjectURL(svgBlob);
+    var img = new Image();
+    img.onload = function(){
+      var scale = 2;
+      var canvas = document.createElement("canvas");
+      canvas.width = w*scale; canvas.height = h*scale;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = bg; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function(blob){
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+      }, "image/png");
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
+  // ================= MULTI-SELECT COMPONENT =================
+  var openPanel = null;
+  document.addEventListener("click", function(){ if(openPanel){ openPanel.style.display="none"; openPanel=null; } });
+
+  function createMultiSelect(def, stateObj, onChange, warnEl){
+    var wrap = document.createElement("div"); wrap.className = "ms";
+    var btn = document.createElement("button"); btn.type="button"; btn.className="ms-btn";
+    var panel = document.createElement("div"); panel.className="ms-panel"; panel.style.display="none";
+
+    function refreshBtn(){
+      var arr = stateObj[def.id];
+      var txt;
+      if(!arr || !arr.length) txt = "همه";
+      else if(arr.length<=2) txt = labelsOf(def, arr).join("، ");
+      else txt = arr.length+" مورد";
+      btn.textContent = def.label+": "+txt;
+    }
+
+    def.opts.forEach(function(opt){
+      var val=opt[0], lbl=opt[1];
+      var row=document.createElement("label"); row.className="ms-opt";
+      var cb=document.createElement("input"); cb.type="checkbox"; cb.value=val;
+      cb.checked = stateObj[def.id].indexOf(val)!==-1;
+      cb.onchange=function(){
+        var arr = stateObj[def.id];
+        var turningOn = cb.checked;
+        if(def.wave){
+          if(turningOn){
+            var isRestricted = RESTRICTED_WAVES.indexOf(val)!==-1;
+            var hasOther = arr.some(function(x){ return x!==val; });
+            var hasRestrictedOther = arr.some(function(x){ return RESTRICTED_WAVES.indexOf(x)!==-1; });
+            if((isRestricted && hasOther) || (!isRestricted && hasRestrictedOther)){
+              cb.checked = false;
+              if(warnEl){ warnEl.textContent = WAVE_WARN_MSG; clearTimeout(warnEl._t); warnEl._t = setTimeout(function(){ warnEl.textContent=""; }, 4500); }
+              return;
+            }
+          }
+        }
+        if(turningOn){ if(arr.indexOf(val)===-1) arr.push(val); }
+        else { var i=arr.indexOf(val); if(i!==-1) arr.splice(i,1); }
+        refreshBtn();
+        onChange();
+      };
+      var span=document.createElement("span"); span.textContent=lbl;
+      row.appendChild(cb); row.appendChild(span);
+      panel.appendChild(row);
+    });
+
+    btn.onclick = function(e){
+      e.stopPropagation();
+      var wasOpen = panel.style.display !== "none";
+      if(openPanel && openPanel !== panel) openPanel.style.display = "none";
+      panel.style.display = wasOpen ? "none" : "block";
+      openPanel = wasOpen ? null : panel;
+    };
+    panel.onclick = function(e){ e.stopPropagation(); };
+
+    refreshBtn();
+    wrap.appendChild(btn); wrap.appendChild(panel);
+    wrap.refresh = function(){
+      Array.prototype.forEach.call(panel.querySelectorAll("input"), function(cb){ cb.checked = stateObj[def.id].indexOf(cb.value)!==-1; });
+      refreshBtn();
+    };
+    return wrap;
+  }
+
+  var sharedMS = {};
+  function buildSharedFilters(){
+    var bar = document.getElementById("shared_filters");
+    bar.replaceChildren();
+    var warnEl = document.createElement("div"); warnEl.className="ms-warn";
+    FIELD_DEFS.forEach(function(def){
+      var ms = createMultiSelect(def, sharedFilters, renderAll, def.wave ? warnEl : null);
+      sharedMS[def.id] = ms;
+      bar.appendChild(ms);
+    });
+    bar.appendChild(warnEl);
+  }
+  var groupAMS = {}, groupBMS = {};
+  function buildGroupControls(container, groupObj, msStore){
+    container.replaceChildren();
+    var warnEl = document.createElement("div"); warnEl.className="ms-warn";
+    FIELD_DEFS.forEach(function(def){
+      var ms = createMultiSelect(def, groupObj, renderAll, def.wave ? warnEl : null);
+      msStore[def.id] = ms;
+      container.appendChild(ms);
+    });
+    container.parentNode.insertBefore(warnEl, container.nextSibling);
+  }
+
   // ================= OVERVIEW =================
-  function renderOverview(){
+  var ovRowsData = [];
+  function computeOverviewRows(){
     var maxVal = 0.0001;
+    var sexesToShow = (sharedFilters.sex && sharedFilters.sex.length) ? sharedFilters.sex : ["1","2"];
     var rows = MAJOR_ORDER.map(function(major){
-      var sexesToShow = sharedFilters.sex ? [sharedFilters.sex] : ["1","2"];
       var bySex = {};
       sexesToShow.forEach(function(s){
-        var f = Object.assign({}, sharedFilters, {sex:s});
+        var f = Object.assign({}, sharedFilters, {sex:[s]});
         var r = computeAvg(f, major, "");
         bySex[s] = r;
         if(r.avg_hours) maxVal = Math.max(maxVal, r.avg_hours);
       });
       return {major:major, bySex:bySex};
     });
+    ovRowsData = rows;
+    return {rows:rows, maxVal:maxVal};
+  }
 
+  function renderOverviewTable(){
+    var res = computeOverviewRows();
     var wrap = document.getElementById("overview_rows");
     wrap.replaceChildren();
-    rows.forEach(function(row, idx){
+    res.rows.forEach(function(row, idx){
       var rowEl = document.createElement("div"); rowEl.className = "ov-row";
       var lbl = document.createElement("div"); lbl.className = "ov-label";
-      var dot = document.createElement("span"); dot.className = "ov-dot"; dot.style.background = COLORS[idx%COLORS.length]; dot.style.color = COLORS[idx%COLORS.length];
+      var dot = document.createElement("span"); dot.className = "ov-dot"; dot.style.background = COLORS[idx%COLORS.length];
       var txt = document.createElement("span"); txt.textContent = row.major+" — "+MAJOR_LABELS[row.major];
       lbl.appendChild(dot); lbl.appendChild(txt);
 
@@ -532,19 +720,105 @@
         if(!row.bySex[s]) return;
         var track = document.createElement("div"); track.className = "ov-bartrack";
         var v = row.bySex[s].avg_hours;
-        var pct = v ? Math.max(3, (v/maxVal)*100) : 0;
+        var pct = v ? Math.max(3, (v/res.maxVal)*100) : 0;
         var bar = document.createElement("div"); bar.className = "ov-bar " + (s==="1"?"men":"women"); bar.style.width = pct+"%";
         var val = document.createElement("div"); val.className = "ov-val"; val.style.right = "calc("+pct+"% + 6px)";
         val.textContent = (v===null||v===undefined) ? "—" : fmtNum1(v)+" س";
         track.appendChild(bar); track.appendChild(val);
         bars.appendChild(track);
       });
-
       rowEl.appendChild(lbl); rowEl.appendChild(bars);
       wrap.appendChild(rowEl);
     });
-
     document.getElementById("ov_hint").textContent = describeFilters(sharedFilters);
+  }
+
+  function overviewChartRows(){
+    computeOverviewRows();
+    var sexesToShow = (sharedFilters.sex && sharedFilters.sex.length) ? sharedFilters.sex : ["1","2"];
+    return ovRowsData.map(function(row){
+      return {
+        label: MAJOR_LABELS[row.major],
+        series: sexesToShow.map(function(s){
+          var r = row.bySex[s] || {avg_minutes:null, avg_hours:null, weighted_pop:0, n_persons:0};
+          return {skey:s, slabel:SEX_LABELS[s], avg_minutes:r.avg_minutes, avg_hours:r.avg_hours, weighted_pop:r.total_weighted_pop||0, n_persons:r.total_n||0};
+        })
+      };
+    });
+  }
+
+  // ================= GENERIC BAR CHART (vertical columns) =================
+  function drawBarChart(rows, svgEl, tooltipEl, boxEl, colorFn){
+    var width = Math.max(280, boxEl.clientWidth || 600);
+    var height = 320;
+    var margin = {top:16, right:16, bottom:46, left:48};
+    var sel = d3.select(svgEl);
+    sel.attr("viewBox", "0 0 "+width+" "+height);
+    sel.selectAll("*").remove();
+
+    if(!rows.length){
+      sel.append("text").attr("x", width/2).attr("y", height/2).attr("text-anchor","middle")
+        .style("fill", cssVar("--fg-muted")).style("font-size","14px").text("داده‌ای برای این فیلتر یافت نشد");
+      return;
+    }
+    var sKeys = rows[0].series.map(function(s){ return s.skey; });
+    var innerW = width - margin.left - margin.right;
+    var innerH = height - margin.top - margin.bottom;
+
+    var x0 = d3.scaleBand().domain(rows.map(function(r){return r.label;})).range([0, innerW]).padding(0.25);
+    var x1 = d3.scaleBand().domain(sKeys).range([0, x0.bandwidth()]).padding(0.12);
+    var maxY = d3.max(rows, function(r){ return d3.max(r.series, function(s){ return s.avg_minutes || 0; }); }) || 1;
+    var y = d3.scaleLinear().domain([0, maxY*1.15]).range([innerH, 0]);
+
+    var root = sel.append("g").attr("transform", "translate("+margin.left+","+margin.top+")");
+    root.append("g").selectAll("line").data(y.ticks(5)).enter().append("line")
+      .attr("class","grid-line").attr("x1",0).attr("x2",innerW)
+      .attr("y1",function(d){return y(d);}).attr("y2",function(d){return y(d);});
+    root.append("g").attr("class","axis").attr("transform","translate(0,"+innerH+")")
+      .call(d3.axisBottom(x0).tickSizeOuter(0))
+      .selectAll("text").attr("transform","rotate(-25)").style("text-anchor","end");
+    root.append("g").attr("class","axis").call(d3.axisLeft(y).ticks(5).tickSizeOuter(0));
+
+    var groupG = root.selectAll(".tgroup").data(rows).enter().append("g")
+      .attr("class","tgroup").attr("transform", function(r){ return "translate("+x0(r.label)+",0)"; });
+
+    groupG.selectAll(".tbar").data(function(r){ return r.series.map(function(s){ return {s:s, label:r.label}; }); })
+      .enter().append("rect").attr("class","tbar")
+      .attr("x", function(d){ return x1(d.s.skey); }).attr("width", x1.bandwidth())
+      .attr("y", function(d){ return y(d.s.avg_minutes || 0); })
+      .attr("height", function(d){ return innerH - y(d.s.avg_minutes || 0); })
+      .attr("rx", 4)
+      .style("fill", function(d,i){ return colorFn(d.s.skey, sKeys.indexOf(d.s.skey)); })
+      .style("opacity", function(d){ return (d.s.weighted_pop && d.s.weighted_pop < 50000) ? 0.55 : 1; })
+      .on("mousemove", function(event, d){
+        tooltipEl.style.opacity = 1;
+        var pre = d.s.slabel ? (d.s.slabel+" — ") : "";
+        tooltipEl.textContent = pre+d.label+": "+(d.s.avg_minutes===null?"—":d.s.avg_minutes)+" دقیقه/روز ("+(d.s.avg_hours===null?"—":d.s.avg_hours)+" ساعت) — جمعیت وزن‌دار: "+ (d.s.weighted_pop||0).toLocaleString("fa-IR");
+        var rect = boxEl.getBoundingClientRect();
+        tooltipEl.style.left = (event.clientX - rect.left + 10) + "px";
+        tooltipEl.style.top = (event.clientY - rect.top - 28) + "px";
+      })
+      .on("mouseleave", function(){ tooltipEl.style.opacity = 0; });
+  }
+  function drawLegend(rows, legendEl, colorFn){
+    legendEl.replaceChildren();
+    if(!rows.length) return;
+    var sKeys = rows[0].series.map(function(s){ return {key:s.skey, label:s.slabel}; });
+    sKeys.forEach(function(s){
+      var item = document.createElement("div"); item.className = "legend-item";
+      var sw = document.createElement("span"); sw.className = "legend-swatch"; sw.style.background = colorFn(s.key, 0);
+      var lbl = document.createElement("span"); lbl.textContent = s.label;
+      item.appendChild(sw); item.appendChild(lbl); legendEl.appendChild(item);
+    });
+  }
+  function sexColorFn(skey){ return skey==="1" ? cssVar("--men") : cssVar("--women"); }
+  function groupColorFn(skey){ return skey==="A" ? cssVar("--men") : cssVar("--women"); }
+  function splitColorFn(skey, idx){ return COLORS[idx % COLORS.length]; }
+
+  function renderOverviewChart(){
+    var rows = overviewChartRows();
+    drawBarChart(rows, document.getElementById("ov_chart_svg"), document.getElementById("ov_tooltip"), document.getElementById("ov_chart_wrap"), sexColorFn);
+    drawLegend(rows, document.getElementById("ov_legend"), sexColorFn);
   }
 
   // ================= EXPLORE RENDER =================
@@ -586,11 +860,11 @@
     document.getElementById("tile_pop").textContent = fmtNum(s.total_weighted_pop);
   }
 
-  function renderTable(){
+  function renderTable(targetHeadId, targetBodyId){
     var rows = timeBreakdown();
     var hasSplit = rows.length && rows[0].splitBy;
-    var thead = document.getElementById("table_head");
-    var tbody = document.getElementById("table_body");
+    var thead = document.getElementById(targetHeadId);
+    var tbody = document.getElementById(targetBodyId);
 
     var tr = document.createElement("tr");
     var cols = [["گروه", null]];
@@ -623,154 +897,103 @@
     return rows;
   }
 
-  function renderLegend(rows){
-    var el = document.getElementById("legend");
-    el.replaceChildren();
-    if(!rows.length || !rows[0].splitBy) return;
-    var sKeys = rows[0].series.map(function(s){ return {key:s.skey, label:s.slabel}; });
-    sKeys.forEach(function(s, i){
-      var item = document.createElement("div"); item.className = "legend-item";
-      var sw = document.createElement("span"); sw.className = "legend-swatch"; sw.style.background = COLORS[i % COLORS.length];
-      var lbl = document.createElement("span"); lbl.textContent = s.label;
-      item.appendChild(sw); item.appendChild(lbl); el.appendChild(item);
+  function exploreTableAsCSV(){
+    var rows = timeBreakdown();
+    var hasSplit = rows.length && rows[0].splitBy;
+    var header = ["گروه"]; if(hasSplit) header.push(DIM_LABELS[rows[0].splitBy]||rows[0].splitBy);
+    header.push("دقیقه/روز","ساعت/روز","جمعیت وزن‌دار","تعداد نمونه");
+    var out = [header];
+    rows.forEach(function(row){
+      row.series.forEach(function(s){
+        var line = [row.label]; if(hasSplit) line.push(s.slabel);
+        line.push(s.avg_minutes, s.avg_hours, s.weighted_pop, s.n_persons);
+        out.push(line);
+      });
     });
+    return out;
   }
 
-  function renderChart(rows){
-    var svg = document.getElementById("chart_svg");
-    var box = document.getElementById("chart_wrap");
-    var tooltip = document.getElementById("tooltip");
-    var width = Math.max(280, box.clientWidth || 600);
-    var height = 320;
-    var margin = {top:16, right:16, bottom:46, left:48};
-
-    var sel = d3.select(svg);
-    sel.attr("viewBox", "0 0 "+width+" "+height);
-    sel.selectAll("*").remove();
-
-    if(!rows.length){
-      sel.append("text").attr("x", width/2).attr("y", height/2).attr("text-anchor","middle")
-        .style("fill","var(--fg-muted)").style("font-size","14px").text("داده‌ای برای این فیلتر یافت نشد");
-      return;
-    }
-
-    var sKeys = rows[0].series.map(function(s){ return s.skey; });
-    var innerW = width - margin.left - margin.right;
-    var innerH = height - margin.top - margin.bottom;
-
-    var x0 = d3.scaleBand().domain(rows.map(function(r){return r.label;})).range([0, innerW]).padding(0.25);
-    var x1 = d3.scaleBand().domain(sKeys).range([0, x0.bandwidth()]).padding(0.12);
-    var maxY = d3.max(rows, function(r){ return d3.max(r.series, function(s){ return s.avg_minutes || 0; }); }) || 1;
-    var y = d3.scaleLinear().domain([0, maxY*1.15]).range([innerH, 0]);
-
-    var root = sel.append("g").attr("transform", "translate("+margin.left+","+margin.top+")");
-
-    root.append("g").selectAll("line").data(y.ticks(5)).enter().append("line")
-      .attr("class","grid-line").attr("x1",0).attr("x2",innerW)
-      .attr("y1",function(d){return y(d);}).attr("y2",function(d){return y(d);});
-
-    root.append("g").attr("class","axis").attr("transform","translate(0,"+innerH+")")
-      .call(d3.axisBottom(x0).tickSizeOuter(0))
-      .selectAll("text").attr("transform","rotate(-25)").style("text-anchor","end");
-
-    root.append("g").attr("class","axis").call(d3.axisLeft(y).ticks(5).tickSizeOuter(0));
-
-    var groupG = root.selectAll(".tgroup").data(rows).enter().append("g")
-      .attr("class","tgroup").attr("transform", function(r){ return "translate("+x0(r.label)+",0)"; });
-
-    groupG.selectAll(".tbar").data(function(r){ return r.series.map(function(s){ return {s:s, label:r.label}; }); })
-      .enter().append("rect").attr("class","tbar")
-      .attr("x", function(d){ return x1(d.s.skey); }).attr("width", x1.bandwidth())
-      .attr("y", function(d){ return y(d.s.avg_minutes || 0); })
-      .attr("height", function(d){ return innerH - y(d.s.avg_minutes || 0); })
-      .attr("rx", 4)
-      .style("fill", function(d){ return COLORS[sKeys.indexOf(d.s.skey) % COLORS.length]; })
-      .style("opacity", function(d){ return (d.s.weighted_pop && d.s.weighted_pop < 50000) ? 0.55 : 1; })
-      .on("mousemove", function(event, d){
-        tooltip.style.opacity = 1;
-        var pre = d.s.slabel ? (d.s.slabel+" — ") : "";
-        tooltip.textContent = pre+d.label+": "+(d.s.avg_minutes===null?"—":d.s.avg_minutes)+" دقیقه/روز ("+(d.s.avg_hours===null?"—":d.s.avg_hours)+" ساعت) — جمعیت وزن‌دار: "+ (d.s.weighted_pop||0).toLocaleString("fa-IR");
-        var rect = box.getBoundingClientRect();
-        tooltip.style.left = (event.clientX - rect.left + 10) + "px";
-        tooltip.style.top = (event.clientY - rect.top - 28) + "px";
-      })
-      .on("mouseleave", function(){ tooltip.style.opacity = 0; });
-  }
-
-  function renderExplore(){
+  function renderExploreTableView(){
     renderCodeSelect();
     renderChartTitle();
     renderTiles();
-    var rows = renderTable();
-    renderLegend(rows);
-    renderChart(rows);
+    renderTable("table_head","table_body");
+  }
+  function renderExploreChartView(){
+    renderCodeSelect();
+    renderChartTitle();
+    renderTiles();
+    var rows = timeBreakdown();
+    drawBarChart(rows, document.getElementById("chart_svg"), document.getElementById("tooltip"), document.getElementById("chart_wrap"), splitColorFn);
+    drawLegend(rows, document.getElementById("legend"), splitColorFn);
+  }
+  var exploreShowingChart = false;
+  function renderExplore(){
+    renderCodeSelect(); renderChartTitle(); renderTiles();
+    if(exploreShowingChart) renderExploreChartView(); else renderExploreTableView();
   }
 
   // ================= COMPARE RENDER =================
-  var GRP_FIELD_DEFS = [
-    {id:"sex", label:"جنس", opts:[["","همه"],["1","مرد"],["2","زن"]]},
-    {id:"age_band", label:"گروه سنی", opts:[["","همه"],["15-19","۱۵-۱۹"],["20-24","۲۰-۲۴"],["25-29","۲۵-۲۹"],["30-34","۳۰-۳۴"],["35-39","۳۵-۳۹"],["40-44","۴۰-۴۴"],["45-49","۴۵-۴۹"],["50-54","۵۰-۵۴"],["55-59","۵۵-۵۹"],["60-64","۶۰-۶۴"],["65-69","۶۵-۶۹"],["70-74","۷۰-۷۴"],["75-79","۷۵-۷۹"],["80-84","۸۰-۸۴"],["85-89","۸۵-۸۹"],["90-94","۹۰-۹۴"],["95+","۹۵ به بالا"]]},
-    {id:"marital", label:"وضعیت تأهل", opts:[["","همه"],["1","متأهل"],["2","بی‌همسر (فوت)"],["3","بی‌همسر (طلاق)"],["4","هرگز ازدواج نکرده"]]},
-    {id:"employed", label:"اشتغال فرد", opts:[["","همه"],["True","شاغل"],["False","غیرشاغل"]]},
-    {id:"spouse_sex", label:"جنس همسر", opts:[["","همه"],["1","مرد"],["2","زن"]]},
-    {id:"spouse_marital", label:"تأهل همسر", opts:[["","همه"],["1","متأهل"],["2","بی‌همسر (فوت)"],["3","بی‌همسر (طلاق)"],["4","هرگز ازدواج نکرده"]]},
-    {id:"spouse_employed", label:"اشتغال همسر", opts:[["","همه"],["True","شاغل"],["False","غیرشاغل"]]},
-    {id:"wave", label:"سال (موج)", opts:[["","همه"],["1387-1388","۱۳۸۷-۱۳۸۸"],["1393-1394","۱۳۹۳-۱۳۹۴"],["1398-1399","۱۳۹۸-۱۳۹۹"],["1403-1404","۱۴۰۳-۱۴۰۴"]]},
-    {id:"season", label:"فصل", opts:[["","همه"],["بهار","بهار"],["تابستان","تابستان"],["پاییز","پاییز"],["زمستان","زمستان"]]}
-  ];
-
-  function buildGroupControls(container, groupObj, onChange){
-    container.replaceChildren();
-    GRP_FIELD_DEFS.forEach(function(def){
-      var field = document.createElement("div"); field.className = "field"; field.style.marginBottom="6px";
-      var span = document.createElement("span"); span.textContent = def.label;
-      var sel = document.createElement("select");
-      def.opts.forEach(function(o){ sel.appendChild(new Option(o[1], o[0])); });
-      sel.value = groupObj[def.id] || "";
-      sel.onchange = function(){ groupObj[def.id] = sel.value || null; onChange(); };
-      field.appendChild(span); field.appendChild(sel);
-      container.appendChild(field);
-    });
-  }
-
-  function renderCompare(){
+  var cmpShowingChart = false;
+  function renderCompareTableView(){
     var major = exploreParams.major || "9";
     var code = exploreParams.code || "";
     var ra = computeAvg(groupA, major, code);
     var rb = computeAvg(groupB, major, code);
-
     document.getElementById("grpA_desc").textContent = describeFilters(groupA);
     document.getElementById("grpB_desc").textContent = describeFilters(groupB);
-    document.getElementById("h2h_a_hours").textContent = ra.avg_hours===null ? "—" : fmtNum1(ra.avg_hours);
-    document.getElementById("h2h_b_hours").textContent = rb.avg_hours===null ? "—" : fmtNum1(rb.avg_hours);
-    document.getElementById("h2h_a_meta").textContent = "جمعیت وزن‌دار: "+fmtNum(ra.total_weighted_pop)+" — نمونه: "+fmtNum(ra.total_n);
-    document.getElementById("h2h_b_meta").textContent = "جمعیت وزن‌دار: "+fmtNum(rb.total_weighted_pop)+" — نمونه: "+fmtNum(rb.total_n);
 
-    var va = ra.avg_hours || 0, vb = rb.avg_hours || 0;
-    var total = va+vb;
-    var pa = total>0 ? (va/total*100) : 50;
-    var pb = total>0 ? (vb/total*100) : 50;
-    if(total===0){ pa=0; pb=0; }
-    var segA = document.getElementById("h2h_bar_a"), segB = document.getElementById("h2h_bar_b");
-    segA.style.width = pa+"%"; segB.style.width = pb+"%";
-    segA.textContent = va ? fmtNum1(va)+" س" : "";
-    segB.textContent = vb ? fmtNum1(vb)+" س" : "";
+    var thead = document.getElementById("cmp_table_head");
+    var tbody = document.getElementById("cmp_table_body");
+    var tr = document.createElement("tr");
+    ["گروه","توصیف فیلترها","دقیقه/روز","ساعت/روز","جمعیت وزن‌دار","تعداد نمونه"].forEach(function(h){
+      var th = document.createElement("th"); th.textContent = h; tr.appendChild(th);
+    });
+    thead.replaceChildren(tr);
+    tbody.replaceChildren();
+    [["گروه الف", groupA, ra],["گروه ب", groupB, rb]].forEach(function(item){
+      var trr = document.createElement("tr");
+      [item[0], describeFilters(item[1]),
+       item[2].avg_minutes===null?"—":fmtNum(item[2].avg_minutes),
+       item[2].avg_hours===null?"—":fmtNum(item[2].avg_hours),
+       fmtNum(item[2].total_weighted_pop), fmtNum(item[2].total_n)
+      ].forEach(function(txt){ var td=document.createElement("td"); td.textContent=txt; trr.appendChild(td); });
+      tbody.appendChild(trr);
+    });
+    return {ra:ra, rb:rb};
+  }
+  function compareRows(){
+    var major = exploreParams.major || "9";
+    var code = exploreParams.code || "";
+    var ra = computeAvg(groupA, major, code);
+    var rb = computeAvg(groupB, major, code);
+    return [{
+      label: (MAJOR_LABELS[major]||major),
+      series: [
+        {skey:"A", slabel:"گروه الف", avg_minutes:ra.avg_minutes, avg_hours:ra.avg_hours, weighted_pop:ra.total_weighted_pop, n_persons:ra.total_n},
+        {skey:"B", slabel:"گروه ب", avg_minutes:rb.avg_minutes, avg_hours:rb.avg_hours, weighted_pop:rb.total_weighted_pop, n_persons:rb.total_n}
+      ]
+    }];
+  }
+  function renderCompareChartView(){
+    document.getElementById("grpA_desc").textContent = describeFilters(groupA);
+    document.getElementById("grpB_desc").textContent = describeFilters(groupB);
+    var rows = compareRows();
+    drawBarChart(rows, document.getElementById("cmp_chart_svg"), document.getElementById("cmp_tooltip"), document.getElementById("cmp_chart_wrap"), groupColorFn);
+    drawLegend(rows, document.getElementById("cmp_legend"), groupColorFn);
+  }
+  function renderCompare(){
+    if(cmpShowingChart) renderCompareChartView(); else renderCompareTableView();
   }
 
   // ================= WIRING =================
   function renderAll(){
-    renderOverview();
+    if(ovShowingChart) renderOverviewChart(); else renderOverviewTable();
     if(currentMode === "explore") renderExplore(); else renderCompare();
   }
 
-  function setupSharedFilter(id, key){
-    var el = document.getElementById(id);
-    el.onchange = function(){ sharedFilters[key] = el.value || null; renderAll(); };
-  }
-  FILTER_FIELDS.forEach(function(f){ setupSharedFilter("f_"+f, f); });
-
   document.getElementById("resetBtn").onclick = function(){
-    FILTER_FIELDS.forEach(function(f){ sharedFilters[f] = null; document.getElementById("f_"+f).value = ""; });
+    FIELD_DEFS.forEach(function(def){ sharedFilters[def.id] = []; if(sharedMS[def.id]) sharedMS[def.id].refresh(); });
     renderAll();
   };
 
@@ -796,18 +1019,104 @@
     renderAll();
   };
 
-  document.getElementById("view_table_btn").onclick = function(){ showView("table"); };
-  document.getElementById("view_chart_btn").onclick = function(){ showView("chart"); };
-  function showView(view){
-    document.getElementById("table_wrap").hidden = (view !== "table");
-    document.getElementById("chart_wrap").hidden = (view !== "chart");
-    document.getElementById("view_table_btn").classList.toggle("active", view==="table");
-    document.getElementById("view_chart_btn").classList.toggle("active", view==="chart");
-    if(view==="chart") renderChart(timeBreakdown());
-  }
+  // ---- flip toggles: overview ----
+  var ovShowingChart = false;
+  document.getElementById("ov_table_btn").onclick = function(){
+    if(!ovShowingChart) return;
+    ovShowingChart = false;
+    this.classList.add("active"); document.getElementById("ov_chart_btn").classList.remove("active");
+    flipTo(document.getElementById("ov_stage"), function(){
+      document.getElementById("ov_table_wrap").hidden = false;
+      document.getElementById("ov_chart_wrap").hidden = true;
+      renderOverviewTable();
+    });
+  };
+  document.getElementById("ov_chart_btn").onclick = function(){
+    if(ovShowingChart) return;
+    ovShowingChart = true;
+    this.classList.add("active"); document.getElementById("ov_table_btn").classList.remove("active");
+    flipTo(document.getElementById("ov_stage"), function(){
+      document.getElementById("ov_table_wrap").hidden = true;
+      document.getElementById("ov_chart_wrap").hidden = false;
+      renderOverviewChart();
+    });
+  };
+  document.getElementById("ov_download_btn").onclick = function(){
+    if(ovShowingChart) downloadSVGAsPNG(document.getElementById("ov_chart_svg"), "نمای-کلی-فعالیت‌ها.png");
+    else {
+      var out = [["گروه فعالیت","ساعت-مرد","ساعت-زن"]];
+      ovRowsData.forEach(function(row){
+        out.push([MAJOR_LABELS[row.major], row.bySex["1"]?row.bySex["1"].avg_hours:"", row.bySex["2"]?row.bySex["2"].avg_hours:""]);
+      });
+      downloadCSV("نمای-کلی-فعالیت‌ها.csv", out);
+    }
+  };
+
+  // ---- flip toggles: explore ----
+  document.getElementById("view_table_btn").onclick = function(){
+    if(!exploreShowingChart) return;
+    exploreShowingChart = false;
+    this.classList.add("active"); document.getElementById("view_chart_btn").classList.remove("active");
+    flipTo(document.getElementById("ex_stage"), function(){
+      document.getElementById("table_wrap").hidden = false;
+      document.getElementById("chart_wrap").hidden = true;
+      renderExploreTableView();
+    });
+  };
+  document.getElementById("view_chart_btn").onclick = function(){
+    if(exploreShowingChart) return;
+    exploreShowingChart = true;
+    this.classList.add("active"); document.getElementById("view_table_btn").classList.remove("active");
+    flipTo(document.getElementById("ex_stage"), function(){
+      document.getElementById("table_wrap").hidden = true;
+      document.getElementById("chart_wrap").hidden = false;
+      renderExploreChartView();
+    });
+  };
+  document.getElementById("ex_download_btn").onclick = function(){
+    if(exploreShowingChart) downloadSVGAsPNG(document.getElementById("chart_svg"), "کاوش-فعالیت.png");
+    else downloadCSV("کاوش-فعالیت.csv", exploreTableAsCSV());
+  };
+
+  // ---- flip toggles: compare ----
+  document.getElementById("cmp_table_btn").onclick = function(){
+    if(!cmpShowingChart) return;
+    cmpShowingChart = false;
+    this.classList.add("active"); document.getElementById("cmp_chart_btn").classList.remove("active");
+    flipTo(document.getElementById("cmp_stage"), function(){
+      document.getElementById("cmp_table_wrap").hidden = false;
+      document.getElementById("cmp_chart_wrap").hidden = true;
+      renderCompareTableView();
+    });
+  };
+  document.getElementById("cmp_chart_btn").onclick = function(){
+    if(cmpShowingChart) return;
+    cmpShowingChart = true;
+    this.classList.add("active"); document.getElementById("cmp_table_btn").classList.remove("active");
+    flipTo(document.getElementById("cmp_stage"), function(){
+      document.getElementById("cmp_table_wrap").hidden = true;
+      document.getElementById("cmp_chart_wrap").hidden = false;
+      renderCompareChartView();
+    });
+  };
+  document.getElementById("cmp_download_btn").onclick = function(){
+    if(cmpShowingChart) downloadSVGAsPNG(document.getElementById("cmp_chart_svg"), "مقایسه-دو-گروه.png");
+    else {
+      var major = exploreParams.major || "9";
+      var ra = computeAvg(groupA, major, exploreParams.code||"");
+      var rb = computeAvg(groupB, major, exploreParams.code||"");
+      downloadCSV("مقایسه-دو-گروه.csv", [
+        ["گروه","توصیف فیلترها","دقیقه/روز","ساعت/روز","جمعیت وزن‌دار","تعداد نمونه"],
+        ["گروه الف", describeFilters(groupA), ra.avg_minutes, ra.avg_hours, ra.total_weighted_pop, ra.total_n],
+        ["گروه ب", describeFilters(groupB), rb.avg_minutes, rb.avg_hours, rb.total_weighted_pop, rb.total_n]
+      ]);
+    }
+  };
 
   window.addEventListener("resize", function(){
-    if(currentMode==="explore" && !document.getElementById("chart_wrap").hidden) renderChart(timeBreakdown());
+    if(ovShowingChart) renderOverviewChart();
+    if(currentMode==="explore" && exploreShowingChart) renderExploreChartView();
+    if(currentMode==="compare" && cmpShowingChart) renderCompareChartView();
   });
 
   // ---- load data ----
@@ -830,8 +1139,9 @@
     POP = results[0]; ACT = results[1]; CODEBOOK = results[2];
     document.getElementById("status").hidden = true;
     document.getElementById("app").hidden = false;
-    buildGroupControls(document.getElementById("grpA_controls"), groupA, renderAll);
-    buildGroupControls(document.getElementById("grpB_controls"), groupB, renderAll);
+    buildSharedFilters();
+    buildGroupControls(document.getElementById("grpA_controls"), groupA, groupAMS);
+    buildGroupControls(document.getElementById("grpB_controls"), groupB, groupBMS);
     renderAll();
   }).catch(function(err){
     document.getElementById("status").textContent = "خطا در بارگذاری داده: " + err.message;
