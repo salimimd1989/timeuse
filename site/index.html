@@ -109,6 +109,18 @@
   table.tv th{ color:var(--fg-muted); font-weight:700; font-size:11.5px; background:var(--panel-2); }
   table.tv tr:hover td{ background:var(--panel-2); }
   table.tv td.split-cell{ color:var(--fg-muted); font-size:12px; }
+  table.tv tr.mtx-row td.mtx-first{ display:flex; align-items:center; gap:6px; }
+  .mtx-toggle{ width:18px; height:18px; flex:none; border-radius:5px; border:1px solid var(--border); background:var(--panel-2); color:var(--fg); font-size:12px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+  .mtx-toggle.leaf{ visibility:hidden; }
+  .mtx-indent{ display:inline-block; }
+  .mtx-row.depth-0 td{ font-weight:700; }
+  .mtx-row.depth-1{ background:color-mix(in srgb, var(--panel-2) 55%, transparent); }
+  .mtx-row.depth-2{ background:color-mix(in srgb, var(--panel-2) 85%, transparent); }
+  .facet-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+  .facet-box{ border:1px solid var(--border); border-radius:12px; padding:10px; }
+  .facet-title{ font-size:11.5px; font-weight:700; color:var(--fg-muted); margin-bottom:6px; text-align:center; }
+  .facet-box svg{ width:100%; display:block; overflow:visible; }
+  .facet-note{ grid-column:1/-1; font-size:12.5px; color:var(--fg-muted); text-align:center; padding:20px; }
 
   .chart-box{ position:relative; width:100%; min-height:300px; margin-top:0; border:1px solid var(--border); border-radius:12px; padding:14px; background:var(--panel); }
   .chart-box svg{ width:100%; display:block; overflow:visible; }
@@ -221,30 +233,7 @@
 
       <!-- explore mode body -->
       <div id="explore_body">
-        <div class="activity-picker">
-          <div class="field"><span>تفکیک جدول/نمودار بر اساس</span>
-            <select id="f_breakdown">
-              <option value="age_band">گروه سنی</option>
-              <option value="sex">جنس</option>
-              <option value="marital">وضعیت تأهل</option>
-              <option value="employed">اشتغال فرد</option>
-              <option value="spouse_employed">اشتغال همسر</option>
-              <option value="season">فصل</option>
-              <option value="wave">سال (موج طرح)</option>
-            </select>
-          </div>
-          <div class="field"><span>هم‌زمان مقایسه با</span>
-            <select id="f_splitby">
-              <option value="">— بدون مقایسه هم‌زمان —</option>
-              <option value="sex">جنس</option>
-              <option value="marital">وضعیت تأهل</option>
-              <option value="employed">اشتغال فرد</option>
-              <option value="spouse_employed">اشتغال همسر</option>
-              <option value="season">فصل</option>
-              <option value="wave">سال (موج طرح)</option>
-            </select>
-          </div>
-        </div>
+        <p class="hint" style="margin:-4px 0 16px;">هر فیلتری که در کادر پایین بیش از یک گزینه در آن تیک بزنید، به‌صورت خودکار محور تفکیک جدول/نمودار می‌شود — نیازی به انتخاب جداگانه نیست.</p>
 
         <div class="tiles">
           <div class="tile"><div class="big" id="tile_hours">—</div><div class="lbl">میانگین ساعت در روز</div></div>
@@ -271,9 +260,12 @@
             <table class="tv"><thead id="table_head"></thead><tbody id="table_body"></tbody></table>
           </div>
           <div class="chart-box" id="chart_wrap" hidden>
-            <svg id="chart_svg" role="img" aria-label="نمودار ستونی میانگین دقیقه در روز"></svg>
-            <div class="tooltip" id="tooltip"></div>
-            <div class="legend" id="legend"></div>
+            <div id="chart_single">
+              <svg id="chart_svg" role="img" aria-label="نمودار ستونی میانگین دقیقه در روز"></svg>
+              <div class="tooltip" id="tooltip"></div>
+              <div class="legend" id="legend"></div>
+            </div>
+            <div id="chart_facets" class="facet-grid" hidden></div>
           </div>
         </div></div>
       </div>
@@ -343,7 +335,7 @@
   var MARITAL_LABELS = {"1":"متأهل","2":"بی‌همسر (فوت)","3":"بی‌همسر (طلاق)","4":"هرگز ازدواج نکرده"};
   var BOOL_LABELS = {"True":"بله","False":"خیر"};
   var DIM_LABELS = {age_band:"گروه سنی", sex:"جنس", marital:"وضعیت تأهل", employed:"اشتغال فرد", spouse_employed:"اشتغال همسر", season:"فصل", wave:"سال (موج طرح)"};
-  var FILTER_FIELDS = ["sex","age_band","marital","employed","spouse_sex","spouse_marital","spouse_employed","season","wave"];
+  var FILTER_FIELDS = ["sex","age_band","marital","employed","edu_level","spouse_sex","spouse_marital","spouse_employed","season","wave"];
   var SEASON_ORDER = ["بهار","تابستان","پاییز","زمستان"];
   var RESTRICTED_WAVES = ["1387-1388","1393-1394"];
   var WAVE_WARN_MSG = "داده‌ها یکسان نیست؛ این سال را فقط می‌توانید به‌تنهایی انتخاب کنید.";
@@ -356,12 +348,24 @@
   var BOOL_OPTS = [["True","بله"],["False","خیر"]];
   var WAVE_OPTS = [["1387-1388","۱۳۸۷-۱۳۸۸ (فقط جمعیت)"],["1393-1394","۱۳۹۳-۱۳۹۴ (فقط جمعیت)"],["1398-1399","۱۳۹۸-۱۳۹۹"],["1403-1404","۱۴۰۳-۱۴۰۴"]];
   var SEASON_OPTS = [["بهار","بهار"],["تابستان","تابستان"],["پاییز","پاییز"],["زمستان","زمستان"]];
+  // Codes for edu_level come from the two newer waves (1398-1399, 1403-1404) only;
+  // the two older waves have no decoded value for this field (shown blank → excluded
+  // automatically when this filter is used, same as any other missing value).
+  // NOTE: the Persian wording below is our best reading of the paper questionnaire's
+  // "دوره یا مدرک تحصیلی" column and is NOT yet confirmed against an official code
+  // table — flagged to the user; numeric code is always shown alongside the guess.
+  var EDU_OPTS = [
+    ["1","کد ۱ (حدس: ابتدایی/سوادآموزی)"], ["2","کد ۲ (حدس: راهنمایی)"], ["3","کد ۳ (حدس: متوسطه دوم)"],
+    ["4","کد ۴ (حدس: دیپلم/پیش‌دانشگاهی)"], ["5","کد ۵ (حدس: فوق‌دیپلم)"], ["6","کد ۶ (حدس: لیسانس)"],
+    ["7","کد ۷ (حدس: فوق‌لیسانس و بالاتر)"], ["8","کد ۸ (حدس: حوزوی)"], ["9","کد ۹ (حدس: سایر)"]
+  ];
 
   var FIELD_DEFS = [
     {id:"sex", label:"جنس", opts:SEX_OPTS},
     {id:"age_band", label:"گروه سنی", opts:AGE_OPTS},
     {id:"marital", label:"وضعیت تأهل", opts:MARITAL_OPTS},
     {id:"employed", label:"اشتغال فرد", opts:BOOL_OPTS},
+    {id:"edu_level", label:"مدرک تحصیلی", opts:EDU_OPTS},
     {id:"spouse_sex", label:"جنس همسر", opts:SEX_OPTS},
     {id:"spouse_marital", label:"تأهل همسر", opts:MARITAL_OPTS},
     {id:"spouse_employed", label:"اشتغال همسر", opts:BOOL_OPTS},
@@ -372,13 +376,14 @@
   var POP = [], ACT = [], CODEBOOK = [];
 
   function emptyFilterSet(){
-    return {sex:[], age_band:[], marital:[], employed:[], spouse_sex:[], spouse_marital:[], spouse_employed:[], season:[], wave:[]};
+    return {sex:[], age_band:[], marital:[], employed:[], edu_level:[], spouse_sex:[], spouse_marital:[], spouse_employed:[], season:[], wave:[]};
   }
   var sharedFilters = emptyFilterSet();
-  var exploreParams = { major:"9", code:null, breakdown:"age_band", splitBy:null };
+  var exploreParams = { major:"9", code:null };
   var groupA = emptyFilterSet();
   var groupB = emptyFilterSet();
   var currentMode = "explore";
+  var expandedPaths = {}; // keyed per stage: {ov:{}, ex:{}, grpA:{}, grpB:{}}
 
   function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#4C6EF5"; }
 
@@ -387,6 +392,7 @@
     if(dim==="sex"||dim==="spouse_sex") return SEX_LABELS[val]||val;
     if(dim==="marital"||dim==="spouse_marital") return MARITAL_LABELS[val]||val;
     if(dim==="employed"||dim==="spouse_employed") return BOOL_LABELS[val]||val;
+    if(dim==="edu_level"){ var f=EDU_OPTS.filter(function(o){return o[0]===val;})[0]; return f?f[1]:val; }
     return val;
   }
   function sortKeys(dim, keys){
@@ -466,61 +472,51 @@
   }
 
   // ---- breakdown (explore mode) ----
-  function timeBreakdown(){
-    var breakdown = exploreParams.breakdown || "age_band";
-    var splitBy = (exploreParams.splitBy && exploreParams.splitBy !== breakdown) ? exploreParams.splitBy : "";
-    var major = exploreParams.major || "9";
-    var code = exploreParams.code || "";
-    var baseFilters = sharedFilters;
-    var skip = splitBy ? [breakdown, splitBy] : [breakdown];
-
-    function cellKey(k, sk){ return k + "\u0001" + sk; }
-
-    var popByCell = {};
-    for(var i=0;i<POP.length;i++){
-      var r = POP[i];
-      if(!matchesFilters(r, baseFilters, skip)) continue;
-      var k = r[breakdown] || "";
-      var sk = splitBy ? (r[splitBy] || "") : "";
-      var ck = cellKey(k, sk);
-      if(!popByCell[ck]) popByCell[ck] = {w:0, n:0};
-      popByCell[ck].w += parseFloat(r.total_weight) || 0;
-      popByCell[ck].n += parseInt(r.n_persons,10) || 0;
+  // ================= MATRIX ENGINE =================
+  // Any filter field with 2+ checked values becomes an active breakdown axis (not just
+  // a population filter): its selected values are shown broken out, never blended into
+  // one number. 'wave' (year), when active, always comes first so the result reads as a
+  // trend over time (requested: "whenever two years are picked, show the trend").
+  function activeDimsOf(filters){
+    var dims = FIELD_DEFS.filter(function(d){ return filters[d.id] && filters[d.id].length >= 2; }).map(function(d){ return d.id; });
+    var wi = dims.indexOf("wave");
+    if(wi > 0){ dims.splice(wi,1); dims.unshift("wave"); }
+    return dims;
+  }
+  function defOf(dim){ return FIELD_DEFS.filter(function(d){ return d.id===dim; })[0]; }
+  function orderedValuesForDim(dim, values){
+    var def = defOf(dim);
+    if(def){
+      var inOrder = def.opts.map(function(o){ return o[0]; }).filter(function(v){ return values.indexOf(v)!==-1; });
+      if(inOrder.length === values.length) return inOrder;
     }
-    var actByCell = {};
-    for(var j=0;j<ACT.length;j++){
-      var a = ACT[j];
-      if(a.activity_major !== major) continue;
-      if(code && a.activity_code !== code) continue;
-      if(!matchesFilters(a, baseFilters, skip)) continue;
-      var k2 = a[breakdown] || "";
-      var sk2 = splitBy ? (a[splitBy] || "") : "";
-      var ck2 = cellKey(k2, sk2);
-      actByCell[ck2] = (actByCell[ck2]||0) + (parseFloat(a.total_weighted_minutes)||0);
-    }
-
-    var primaryKeys = {}, splitKeys = {};
-    function harvest(ck){ var parts = ck.split("\u0001"); primaryKeys[parts[0]] = true; splitKeys[parts[1]] = true; }
-    Object.keys(popByCell).forEach(harvest);
-    Object.keys(actByCell).forEach(harvest);
-    var pKeys = sortKeys(breakdown, Object.keys(primaryKeys));
-    var sKeys = splitBy ? sortKeys(splitBy, Object.keys(splitKeys)) : [""];
-
-    return pKeys.map(function(k){
-      var series = sKeys.map(function(sk){
-        var ck = cellKey(k, sk);
-        var p = popByCell[ck] || {w:0,n:0};
-        var m = actByCell[ck] || 0;
-        var avgMin = p.w>0 ? m/p.w : null;
-        return {
-          skey: sk, slabel: splitBy ? labelFor(splitBy, sk) : "",
-          avg_minutes: avgMin===null ? null : Math.round(avgMin*10)/10,
-          avg_hours: avgMin===null ? null : Math.round(avgMin/60*100)/100,
-          weighted_pop: Math.round(p.w), n_persons: p.n
-        };
-      });
-      return { key: k, label: labelFor(breakdown, k), splitBy: splitBy, series: series };
+    return sortKeys(dim, values);
+  }
+  // Recursively builds a nested matrix: each node is one value of dims[depth], with its
+  // own aggregate (correct whether it's a leaf or a collapsed parent, since computeAvg
+  // integrates over whatever dims are still left as full multi-select arrays) and,
+  // if more dims remain, a children array for the next level down.
+  function buildMatrixTree(filters, dims, depth, major, code){
+    if(depth >= dims.length) return null;
+    var dim = dims[depth];
+    var values = orderedValuesForDim(dim, filters[dim]);
+    return values.map(function(v){
+      var f = Object.assign({}, filters);
+      f[dim] = [v];
+      var agg = computeAvg(f, major, code);
+      return { dim:dim, value:v, label: labelFor(dim, v), agg: agg,
+        children: buildMatrixTree(f, dims, depth+1, major, code) };
     });
+  }
+  function flattenLeaves(tree, path){
+    path = path || [];
+    var out = [];
+    (tree||[]).forEach(function(node){
+      var p = path.concat([{dim:node.dim, value:node.value, label:node.label}]);
+      if(node.children){ out = out.concat(flattenLeaves(node.children, p)); }
+      else { out.push({ path:p, agg: node.agg }); }
+    });
+    return out;
   }
 
   function codeLabelMap(){
@@ -821,7 +817,62 @@
     drawLegend(rows, document.getElementById("ov_legend"), sexColorFn);
   }
 
-  // ================= EXPLORE RENDER =================
+  // ================= LINE CHART (trend over selected years) =================
+  function drawLineChart(rows, svgEl, tooltipEl, boxEl, colorFn){
+    var width = Math.max(280, boxEl.clientWidth || 600);
+    var height = 320;
+    var margin = {top:16, right:16, bottom:46, left:48};
+    var sel = d3.select(svgEl);
+    sel.attr("viewBox", "0 0 "+width+" "+height);
+    sel.selectAll("*").remove();
+    if(!rows.length){
+      sel.append("text").attr("x", width/2).attr("y", height/2).attr("text-anchor","middle")
+        .style("fill", cssVar("--fg-muted")).style("font-size","14px").text("داده‌ای برای این فیلتر یافت نشد");
+      return;
+    }
+    var sKeys = rows[0].series.map(function(s){ return s.skey; });
+    var innerW = width - margin.left - margin.right;
+    var innerH = height - margin.top - margin.bottom;
+    var x = d3.scalePoint().domain(rows.map(function(r){ return r.label; })).range([0, innerW]).padding(0.5);
+    var maxY = d3.max(rows, function(r){ return d3.max(r.series, function(s){ return s.avg_minutes || 0; }); }) || 1;
+    var y = d3.scaleLinear().domain([0, maxY*1.15]).range([innerH, 0]);
+
+    var root = sel.append("g").attr("transform", "translate("+margin.left+","+margin.top+")");
+    root.append("g").selectAll("line").data(y.ticks(5)).enter().append("line")
+      .attr("class","grid-line").attr("x1",0).attr("x2",innerW)
+      .attr("y1",function(d){return y(d);}).attr("y2",function(d){return y(d);});
+    root.append("g").attr("class","axis").attr("transform","translate(0,"+innerH+")").call(d3.axisBottom(x).tickSizeOuter(0));
+    root.append("g").attr("class","axis").call(d3.axisLeft(y).ticks(5).tickSizeOuter(0));
+
+    var lineGen = d3.line()
+      .defined(function(d){ return d.avg_minutes!==null && d.avg_minutes!==undefined; })
+      .x(function(d){ return x(d.label); }).y(function(d){ return y(d.avg_minutes||0); })
+      .curve(d3.curveMonotoneX);
+
+    sKeys.forEach(function(skey, idx){
+      var pts = rows.map(function(r){
+        var s = r.series.filter(function(ss){ return ss.skey===skey; })[0] || {};
+        return { label:r.label, avg_minutes:s.avg_minutes, avg_hours:s.avg_hours, weighted_pop:s.weighted_pop, slabel:s.slabel };
+      });
+      var col = colorFn(skey, idx);
+      root.append("path").datum(pts).attr("fill","none").attr("stroke", col).attr("stroke-width",2.5).attr("d", lineGen);
+      root.selectAll(null).data(pts.filter(function(p){ return p.avg_minutes!==null && p.avg_minutes!==undefined; }))
+        .enter().append("circle")
+        .attr("cx", function(d){ return x(d.label); }).attr("cy", function(d){ return y(d.avg_minutes||0); }).attr("r", 4.5)
+        .style("fill", col)
+        .on("mousemove", function(event, d){
+          tooltipEl.style.opacity = 1;
+          var pre = d.slabel ? (d.slabel+" — ") : "";
+          tooltipEl.textContent = pre+d.label+": "+(d.avg_minutes===null?"—":d.avg_minutes)+" دقیقه/روز ("+(d.avg_hours===null?"—":d.avg_hours)+" ساعت) — جمعیت وزن‌دار: "+ (d.weighted_pop||0).toLocaleString("fa-IR");
+          var rect = boxEl.getBoundingClientRect();
+          tooltipEl.style.left = (event.clientX - rect.left + 10) + "px";
+          tooltipEl.style.top = (event.clientY - rect.top - 28) + "px";
+        })
+        .on("mouseleave", function(){ tooltipEl.style.opacity = 0; });
+    });
+  }
+
+  // ================= EXPLORE RENDER (matrix-driven) =================
   function renderCodeSelect(){
     var sel = document.getElementById("f_code");
     var major = exploreParams.major || "9";
@@ -839,17 +890,17 @@
     sel.value = exploreParams.code || "";
   }
 
-  function renderChartTitle(){
+  function renderChartTitle(dims){
     var major = exploreParams.major || "9";
     var code = exploreParams.code || "";
-    var breakdown = exploreParams.breakdown || "age_band";
     var codeLbl = "";
     if(code){
       var labels = codeLabelMap();
       var lbl = labels[code] || ("کد "+code);
       codeLbl = " (" + lbl + ")";
     }
-    document.getElementById("chart_title").textContent = (MAJOR_LABELS[major]||major) + codeLbl + " — به تفکیک " + (DIM_LABELS[breakdown]||breakdown);
+    var tail = dims.length ? (" — به تفکیک " + dims.map(function(d){ return defOf(d).label; }).join(" × ")) : "";
+    document.getElementById("chart_title").textContent = (MAJOR_LABELS[major]||major) + codeLbl + tail;
   }
 
   function renderTiles(){
@@ -860,77 +911,172 @@
     document.getElementById("tile_pop").textContent = fmtNum(s.total_weighted_pop);
   }
 
-  function renderTable(targetHeadId, targetBodyId){
-    var rows = timeBreakdown();
-    var hasSplit = rows.length && rows[0].splitBy;
-    var thead = document.getElementById(targetHeadId);
-    var tbody = document.getElementById(targetBodyId);
-
+  // Renders a nested, expandable matrix: a row per value of dims[0], a "+" to drill
+  // into dims[1]'s values under it, a further "+" into dims[2], and so on. A collapsed
+  // row's own numbers are already the correct aggregate across its (hidden) children.
+  function renderMatrixTable(headEl, bodyEl, tree, dims, stageKey, rerenderFn){
     var tr = document.createElement("tr");
-    var cols = [["گروه", null]];
-    if(hasSplit) cols.push([DIM_LABELS[rows[0].splitBy] || rows[0].splitBy, null]);
-    cols.push(["دقیقه/روز",null],["ساعت/روز",null],["جمعیت وزن‌دار",null],["تعداد نمونه",null]);
-    cols.forEach(function(c){ var th=document.createElement("th"); th.textContent=c[0]; tr.appendChild(th); });
-    thead.replaceChildren(tr);
-
-    tbody.replaceChildren();
-    rows.forEach(function(row){
-      row.series.forEach(function(s, idx){
-        var trr = document.createElement("tr");
-        var cells = [row.label];
-        if(hasSplit) cells.push(s.slabel);
-        cells.push(
-          s.avg_minutes===null ? "—" : fmtNum(s.avg_minutes),
-          s.avg_hours===null ? "—" : fmtNum(s.avg_hours),
-          fmtNum(s.weighted_pop), fmtNum(s.n_persons)
-        );
-        cells.forEach(function(txt, ci){
-          var td = document.createElement("td");
-          td.textContent = txt;
-          if(ci===0 && hasSplit && idx>0) td.textContent = "";
-          if(hasSplit && ci===1) td.className = "split-cell";
-          trr.appendChild(td);
-        });
-        tbody.appendChild(trr);
-      });
+    var labelHead = dims.length ? dims.map(function(d){ return defOf(d).label; }).join(" / ") : "گروه";
+    [labelHead,"دقیقه/روز","ساعت/روز","جمعیت وزن‌دار","تعداد نمونه"].forEach(function(h){
+      var th=document.createElement("th"); th.textContent=h; tr.appendChild(th);
     });
-    return rows;
+    headEl.replaceChildren(tr);
+    bodyEl.replaceChildren();
+    if(!dims.length || !tree) return;
+    if(!expandedPaths[stageKey]) expandedPaths[stageKey] = {};
+    var exp = expandedPaths[stageKey];
+
+    function renderNodes(nodes, depth, pathKey){
+      nodes.forEach(function(node){
+        var myKey = pathKey + ">" + node.dim + "=" + node.value;
+        var row = document.createElement("tr");
+        row.className = "mtx-row depth-"+Math.min(depth,2);
+        var tdFirst = document.createElement("td"); tdFirst.className = "mtx-first";
+        var hasChildren = !!(node.children && node.children.length);
+        var isOpen = !!exp[myKey];
+        var toggle = document.createElement("button"); toggle.type = "button";
+        toggle.className = "mtx-toggle" + (hasChildren ? "" : " leaf");
+        toggle.textContent = hasChildren ? (isOpen ? "−" : "+") : "";
+        if(hasChildren){ toggle.onclick = function(){ exp[myKey] = !exp[myKey]; rerenderFn(); }; }
+        var indent = document.createElement("span"); indent.className = "mtx-indent"; indent.style.width = (depth*16)+"px";
+        var lbl = document.createElement("span"); lbl.textContent = node.label;
+        tdFirst.appendChild(indent); tdFirst.appendChild(toggle); tdFirst.appendChild(lbl);
+        row.appendChild(tdFirst);
+        [node.agg.avg_minutes===null?"—":fmtNum(node.agg.avg_minutes),
+         node.agg.avg_hours===null?"—":fmtNum(node.agg.avg_hours),
+         fmtNum(node.agg.total_weighted_pop), fmtNum(node.agg.total_n)
+        ].forEach(function(txt){ var td=document.createElement("td"); td.textContent=txt; row.appendChild(td); });
+        bodyEl.appendChild(row);
+        if(hasChildren && isOpen) renderNodes(node.children, depth+1, myKey);
+      });
+    }
+    renderNodes(tree, 0, stageKey);
   }
 
-  function exploreTableAsCSV(){
-    var rows = timeBreakdown();
-    var hasSplit = rows.length && rows[0].splitBy;
-    var header = ["گروه"]; if(hasSplit) header.push(DIM_LABELS[rows[0].splitBy]||rows[0].splitBy);
-    header.push("دقیقه/روز","ساعت/روز","جمعیت وزن‌دار","تعداد نمونه");
+  function matrixTreeAsCSV(tree, dims){
+    var header = dims.map(function(d){ return defOf(d).label; }).concat(["دقیقه/روز","ساعت/روز","جمعیت وزن‌دار","تعداد نمونه"]);
     var out = [header];
-    rows.forEach(function(row){
-      row.series.forEach(function(s){
-        var line = [row.label]; if(hasSplit) line.push(s.slabel);
-        line.push(s.avg_minutes, s.avg_hours, s.weighted_pop, s.n_persons);
-        out.push(line);
-      });
+    flattenLeaves(tree, []).forEach(function(leaf){
+      var row = dims.map(function(d){ var n = leaf.path.filter(function(p){ return p.dim===d; })[0]; return n ? n.label : ""; });
+      row.push(leaf.agg.avg_minutes, leaf.agg.avg_hours, leaf.agg.total_weighted_pop, leaf.agg.total_n);
+      out.push(row);
     });
     return out;
   }
 
-  function renderExploreTableView(){
-    renderCodeSelect();
-    renderChartTitle();
-    renderTiles();
-    renderTable("table_head","table_body");
+  function buildRowsFromLeaves(leaves, chartDims){
+    var xDim = chartDims[0], colorDim = chartDims[1];
+    var xMap = {}, order = [];
+    leaves.forEach(function(leaf){
+      var xNode = leaf.path.filter(function(p){ return p.dim===xDim; })[0];
+      if(!xNode) return;
+      if(!xMap[xNode.value]){ xMap[xNode.value] = { label:xNode.label, series:[] }; order.push(xNode.value); }
+      var skey = "single", slabel = "";
+      if(colorDim){
+        var cNode = leaf.path.filter(function(p){ return p.dim===colorDim; })[0];
+        if(cNode){ skey = cNode.value; slabel = cNode.label; }
+      }
+      xMap[xNode.value].series.push({ skey:skey, slabel:slabel, avg_minutes:leaf.agg.avg_minutes, avg_hours:leaf.agg.avg_hours, weighted_pop:leaf.agg.total_weighted_pop, n_persons:leaf.agg.total_n });
+    });
+    order = orderedValuesForDim(xDim, order);
+    return order.map(function(k){ return xMap[k]; });
   }
-  function renderExploreChartView(){
-    renderCodeSelect();
-    renderChartTitle();
-    renderTiles();
-    var rows = timeBreakdown();
-    drawBarChart(rows, document.getElementById("chart_svg"), document.getElementById("tooltip"), document.getElementById("chart_wrap"), splitColorFn);
-    drawLegend(rows, document.getElementById("legend"), splitColorFn);
+
+  // Draws table+chart from a matrix tree. 'wave' as the first active dim means a trend
+  // (line chart) over the selected years; a 3rd+ active dim can't fit one chart honestly,
+  // so it becomes small multiples (one mini chart per combination of the extra dims).
+  function renderMatrixChart(tree, dims, svgEl, tooltipEl, singleWrapEl, facetsWrapEl, legendEl){
+    var leaves = flattenLeaves(tree, []);
+    var isTrend = dims[0] === "wave";
+    var chartDims = dims.slice(0,2);
+    var facetDims = dims.slice(2);
+    var colorFn = chartDims[1]==="sex" ? sexColorFn : splitColorFn;
+
+    if(facetDims.length === 0){
+      singleWrapEl.hidden = false; facetsWrapEl.hidden = true;
+      var rows = buildRowsFromLeaves(leaves, chartDims);
+      if(isTrend) drawLineChart(rows, svgEl, tooltipEl, singleWrapEl, colorFn);
+      else drawBarChart(rows, svgEl, tooltipEl, singleWrapEl, colorFn);
+      drawLegend(chartDims[1] ? rows : [], legendEl, colorFn);
+      return;
+    }
+
+    singleWrapEl.hidden = true; facetsWrapEl.hidden = false;
+    facetsWrapEl.replaceChildren();
+    var groups = {}, order = [];
+    leaves.forEach(function(leaf){
+      var key = facetDims.map(function(fd){ var n = leaf.path.filter(function(p){ return p.dim===fd; })[0]; return n ? n.label : ""; }).join(" — ");
+      if(!groups[key]){ groups[key] = []; order.push(key); }
+      groups[key].push(leaf);
+    });
+    if(order.length > 12){
+      var note = document.createElement("div"); note.className = "facet-note";
+      note.textContent = "تعداد ترکیب‌های انتخابی ("+order.length+") برای نمایش هم‌زمان در نمودار زیاد است — از جدول استفاده کنید یا فیلترها را محدودتر کنید.";
+      facetsWrapEl.appendChild(note);
+      legendEl.replaceChildren();
+      return;
+    }
+    order.forEach(function(key){
+      var box = document.createElement("div"); box.className = "facet-box";
+      var title = document.createElement("div"); title.className = "facet-title"; title.textContent = key;
+      var svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+      var tip = document.createElement("div"); tip.className = "tooltip";
+      box.appendChild(title); box.appendChild(svg); box.appendChild(tip);
+      facetsWrapEl.appendChild(box);
+      var rows = buildRowsFromLeaves(groups[key], chartDims);
+      if(isTrend) drawLineChart(rows, svg, tip, box, colorFn);
+      else drawBarChart(rows, svg, tip, box, colorFn);
+    });
+    legendEl.replaceChildren();
+    if(chartDims[1]) drawLegend(buildRowsFromLeaves(groups[order[0]], chartDims), legendEl, colorFn);
   }
+
   var exploreShowingChart = false;
   function renderExplore(){
-    renderCodeSelect(); renderChartTitle(); renderTiles();
-    if(exploreShowingChart) renderExploreChartView(); else renderExploreTableView();
+    renderCodeSelect();
+    var dims = activeDimsOf(sharedFilters);
+    renderChartTitle(dims);
+    renderTiles();
+    var major = exploreParams.major || "9", code = exploreParams.code || "";
+    var tree = dims.length ? buildMatrixTree(sharedFilters, dims, 0, major, code) : null;
+    if(exploreShowingChart){
+      document.getElementById("table_wrap").hidden = true;
+      document.getElementById("chart_wrap").hidden = false;
+      if(dims.length){
+        renderMatrixChart(tree, dims, document.getElementById("chart_svg"), document.getElementById("tooltip"),
+          document.getElementById("chart_single"), document.getElementById("chart_facets"), document.getElementById("legend"));
+      } else {
+        document.getElementById("chart_single").hidden = false; document.getElementById("chart_facets").hidden = true;
+        drawBarChart([], document.getElementById("chart_svg"), document.getElementById("tooltip"), document.getElementById("chart_single"), sexColorFn);
+        document.getElementById("legend").replaceChildren();
+      }
+    } else {
+      document.getElementById("table_wrap").hidden = false;
+      document.getElementById("chart_wrap").hidden = true;
+      renderMatrixTable(document.getElementById("table_head"), document.getElementById("table_body"), tree, dims, "ex", renderExplore);
+      if(!dims.length){
+        document.getElementById("table_head").replaceChildren();
+        document.getElementById("table_body").replaceChildren();
+        var tr = document.createElement("tr");
+        ["گروه","دقیقه/روز","ساعت/روز","جمعیت وزن‌دار","تعداد نمونه"].forEach(function(h){ var th=document.createElement("th"); th.textContent=h; tr.appendChild(th); });
+        document.getElementById("table_head").appendChild(tr);
+        var s = computeAvg(sharedFilters, major, code);
+        var row = document.createElement("tr");
+        ["کل جمعیت فیلترشده", s.avg_minutes===null?"—":fmtNum(s.avg_minutes), s.avg_hours===null?"—":fmtNum(s.avg_hours), fmtNum(s.total_weighted_pop), fmtNum(s.total_n)]
+          .forEach(function(txt){ var td=document.createElement("td"); td.textContent=txt; row.appendChild(td); });
+        document.getElementById("table_body").appendChild(row);
+      }
+    }
+  }
+  function exploreTableAsCSV(){
+    var dims = activeDimsOf(sharedFilters);
+    var major = exploreParams.major || "9", code = exploreParams.code || "";
+    if(!dims.length){
+      var s = computeAvg(sharedFilters, major, code);
+      return [["گروه","دقیقه/روز","ساعت/روز","جمعیت وزن‌دار","تعداد نمونه"], ["کل جمعیت فیلترشده", s.avg_minutes, s.avg_hours, s.total_weighted_pop, s.total_n]];
+    }
+    var tree = buildMatrixTree(sharedFilters, dims, 0, major, code);
+    return matrixTreeAsCSV(tree, dims);
   }
 
   // ================= COMPARE RENDER =================
@@ -999,8 +1145,6 @@
 
   document.getElementById("f_major").onchange = function(){ exploreParams.major = this.value; renderAll(); };
   document.getElementById("f_code").onchange = function(){ exploreParams.code = this.value || null; renderAll(); };
-  document.getElementById("f_breakdown").onchange = function(){ exploreParams.breakdown = this.value; renderAll(); };
-  document.getElementById("f_splitby").onchange = function(){ exploreParams.splitBy = this.value || null; renderAll(); };
 
   document.getElementById("mode_explore_btn").onclick = function(){
     currentMode = "explore";
@@ -1057,24 +1201,17 @@
     if(!exploreShowingChart) return;
     exploreShowingChart = false;
     this.classList.add("active"); document.getElementById("view_chart_btn").classList.remove("active");
-    flipTo(document.getElementById("ex_stage"), function(){
-      document.getElementById("table_wrap").hidden = false;
-      document.getElementById("chart_wrap").hidden = true;
-      renderExploreTableView();
-    });
+    flipTo(document.getElementById("ex_stage"), renderExplore);
   };
   document.getElementById("view_chart_btn").onclick = function(){
     if(exploreShowingChart) return;
     exploreShowingChart = true;
     this.classList.add("active"); document.getElementById("view_table_btn").classList.remove("active");
-    flipTo(document.getElementById("ex_stage"), function(){
-      document.getElementById("table_wrap").hidden = true;
-      document.getElementById("chart_wrap").hidden = false;
-      renderExploreChartView();
-    });
+    flipTo(document.getElementById("ex_stage"), renderExplore);
   };
   document.getElementById("ex_download_btn").onclick = function(){
-    if(exploreShowingChart) downloadSVGAsPNG(document.getElementById("chart_svg"), "کاوش-فعالیت.png");
+    var facetsShown = exploreShowingChart && !document.getElementById("chart_facets").hidden;
+    if(exploreShowingChart && !facetsShown) downloadSVGAsPNG(document.getElementById("chart_svg"), "کاوش-فعالیت.png");
     else downloadCSV("کاوش-فعالیت.csv", exploreTableAsCSV());
   };
 
@@ -1115,7 +1252,7 @@
 
   window.addEventListener("resize", function(){
     if(ovShowingChart) renderOverviewChart();
-    if(currentMode==="explore" && exploreShowingChart) renderExploreChartView();
+    if(currentMode==="explore" && exploreShowingChart) renderExplore();
     if(currentMode==="compare" && cmpShowingChart) renderCompareChartView();
   });
 
