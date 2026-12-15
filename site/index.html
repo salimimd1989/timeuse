@@ -55,8 +55,6 @@
   .icon-btn:hover{ color:var(--fg); border-color:var(--fg-muted); }
   .icon-btn svg{ width:16px; height:16px; }
 
-  .legend-row{ display:flex; gap:18px; font-size:12.5px; color:var(--fg-muted); margin-bottom:14px; }
-  .legend-row .dot{ width:10px; height:10px; border-radius:3px; display:inline-block; margin-left:6px; vertical-align:-1px; }
 
   .flip-stage-wrap{ perspective:1000px; }
   .flip-stage{ transform-style:preserve-3d; }
@@ -74,18 +72,6 @@
   .btn{ font-family:inherit; font-size:12px; font-weight:600; padding:8px 13px; border-radius:9px; border:1px solid var(--border); background:var(--panel); color:var(--fg); cursor:pointer; align-self:flex-start; }
   .btn:hover{ border-color:var(--fg-muted); }
 
-  /* ---- overview ---- */
-  .ov-table{ padding:8px 6px; }
-  .ov-row{ display:grid; grid-template-columns:168px 1fr; gap:14px; align-items:center; padding:11px 16px; border-radius:12px; transition:background .12s; }
-  .ov-row:hover{ background:var(--panel-2); }
-  .ov-label{ display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:600; }
-  .ov-dot{ width:11px; height:11px; border-radius:50%; flex:none; }
-  .ov-bars{ display:flex; flex-direction:column; gap:6px; }
-  .ov-bartrack{ position:relative; height:17px; background:var(--panel-2); border-radius:999px; }
-  .ov-bar{ position:absolute; top:0; right:0; height:100%; border-radius:999px; min-width:3px; transition:width .35s cubic-bezier(.2,.8,.2,1); }
-  .ov-bar.men{ background:linear-gradient(90deg, var(--men), color-mix(in srgb, var(--men) 75%, white)); }
-  .ov-bar.women{ background:linear-gradient(90deg, var(--women), color-mix(in srgb, var(--women) 75%, white)); }
-  .ov-val{ position:absolute; top:0; height:100%; display:flex; align-items:center; font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--fg); padding:0 4px; white-space:nowrap; }
 
   /* ---- explore mode ---- */
   .mode-switch{ display:flex; gap:6px; background:var(--panel-2); padding:4px; border-radius:11px; width:fit-content; margin-bottom:18px; }
@@ -198,17 +184,16 @@
       </div>
 
       <div class="flip-stage-wrap"><div class="flip-stage" id="ov_stage">
-        <div class="card ov-table" id="ov_table_wrap">
-          <div class="legend-row">
-            <span><span class="dot" style="background:var(--men)"></span>مردان</span>
-            <span><span class="dot" style="background:var(--women)"></span>زنان</span>
-          </div>
-          <div id="overview_rows"></div>
+        <div class="tablewrap" id="ov_table_wrap">
+          <table class="tv"><thead id="ov_table_head"></thead><tbody id="ov_table_body"></tbody></table>
         </div>
         <div class="chart-box" id="ov_chart_wrap" hidden>
-          <svg id="ov_chart_svg" role="img" aria-label="نمودار ستونی میانگین ساعت بر حسب گروه فعالیت و جنس"></svg>
-          <div class="tooltip" id="ov_tooltip"></div>
-          <div class="legend" id="ov_legend"></div>
+          <div id="ov_chart_single">
+            <svg id="ov_chart_svg" role="img" aria-label="نمودار ستونی میانگین ساعت بر حسب گروه فعالیت و جنس"></svg>
+            <div class="tooltip" id="ov_tooltip"></div>
+            <div class="legend" id="ov_legend"></div>
+          </div>
+          <div id="ov_chart_facets" class="facet-grid" hidden></div>
         </div>
       </div></div>
 
@@ -600,7 +585,11 @@
     });
     renderFieldWells();
   }
-  function defOf(dim){ return FIELD_DEFS.filter(function(d){ return d.id===dim; })[0]; }
+  // "major" (activity group) is a pseudo-dim used only by the Overview tab's matrix
+  // (buildOverviewTree below): it isn't a filter field in FIELD_DEFS, it's the
+  // computeAvg(..., major, code) parameter, so it needs its own small def here just
+  // for the header/row label.
+  function defOf(dim){ if(dim === "major") return {id:"major", label:"گروه فعالیت"}; return FIELD_DEFS.filter(function(d){ return d.id===dim; })[0]; }
   function orderedValuesForDim(dim, values){
     var def = defOf(dim);
     if(def){
@@ -803,65 +792,38 @@
   }
 
   // ================= OVERVIEW =================
-  var ovRowsData = [];
-  function computeOverviewRows(){
-    var maxVal = 0.0001;
-    var sexesToShow = (sharedFilters.sex && sharedFilters.sex.length) ? sharedFilters.sex : ["1","2"];
-    var rows = MAJOR_ORDER.map(function(major){
-      var bySex = {};
-      sexesToShow.forEach(function(s){
-        var f = Object.assign({}, sharedFilters, {sex:[s]});
-        var r = computeAvg(f, major, "");
-        bySex[s] = r;
-        if(r.avg_hours) maxVal = Math.max(maxVal, r.avg_hours);
-      });
-      return {major:major, bySex:bySex};
+  // Same nested matrix engine as the Explore tab, with "گروه فعالیت" (major) as a
+  // fixed, always-present top axis (all 9 groups) and "sex" always nested under it
+  // (so it reads as a real table, not a bar-per-row visual). Any OTHER filter field
+  // with 2+ values ticked in the filter bar is added as further nesting underneath -
+  // same table, same chart (bar/line/small-multiples), nothing hand-rolled anymore.
+  function buildOverviewTree(filters){
+    var extra = FIELD_DEFS.filter(function(d){ return d.id!=="sex" && filters[d.id] && filters[d.id].length >= 2; })
+      .map(function(d){ return d.id; });
+    var wi = extra.indexOf("wave");
+    if(wi > 0){ extra.splice(wi,1); extra.unshift("wave"); }
+    var dims = ["major","sex"].concat(extra);
+    var tree = MAJOR_ORDER.map(function(m){
+      return {
+        dim: "major", value: m, label: MAJOR_LABELS[m] || m,
+        agg: computeAvg(filters, m, ""),
+        children: buildMatrixTree(filters, dims, 1, m, "")
+      };
     });
-    ovRowsData = rows;
-    return {rows:rows, maxVal:maxVal};
+    return { tree: tree, dims: dims };
   }
 
   function renderOverviewTable(){
-    var res = computeOverviewRows();
-    var wrap = document.getElementById("overview_rows");
-    wrap.replaceChildren();
-    res.rows.forEach(function(row, idx){
-      var rowEl = document.createElement("div"); rowEl.className = "ov-row";
-      var lbl = document.createElement("div"); lbl.className = "ov-label";
-      var dot = document.createElement("span"); dot.className = "ov-dot"; dot.style.background = COLORS[idx%COLORS.length];
-      var txt = document.createElement("span"); txt.textContent = row.major+" — "+MAJOR_LABELS[row.major];
-      lbl.appendChild(dot); lbl.appendChild(txt);
-
-      var bars = document.createElement("div"); bars.className = "ov-bars";
-      ["1","2"].forEach(function(s){
-        if(!row.bySex[s]) return;
-        var track = document.createElement("div"); track.className = "ov-bartrack";
-        var v = row.bySex[s].avg_hours;
-        var pct = v ? Math.max(3, (v/res.maxVal)*100) : 0;
-        var bar = document.createElement("div"); bar.className = "ov-bar " + (s==="1"?"men":"women"); bar.style.width = pct+"%";
-        var val = document.createElement("div"); val.className = "ov-val"; val.style.right = "calc("+pct+"% + 6px)";
-        val.textContent = (v===null||v===undefined) ? "—" : fmtNum1(v)+" س";
-        track.appendChild(bar); track.appendChild(val);
-        bars.appendChild(track);
-      });
-      rowEl.appendChild(lbl); rowEl.appendChild(bars);
-      wrap.appendChild(rowEl);
-    });
+    var ov = buildOverviewTree(sharedFilters);
+    renderMatrixTable(document.getElementById("ov_table_head"), document.getElementById("ov_table_body"), ov.tree, ov.dims, "ov", renderOverviewTable);
     document.getElementById("ov_hint").textContent = describeFilters(sharedFilters);
   }
 
-  function overviewChartRows(){
-    computeOverviewRows();
-    var sexesToShow = (sharedFilters.sex && sharedFilters.sex.length) ? sharedFilters.sex : ["1","2"];
-    return ovRowsData.map(function(row){
-      return {
-        label: MAJOR_LABELS[row.major],
-        series: sexesToShow.map(function(s){
-          var r = row.bySex[s] || {avg_minutes:null, avg_hours:null, weighted_pop:0, n_persons:0};
-          return {skey:s, slabel:SEX_LABELS[s], avg_minutes:r.avg_minutes, avg_hours:r.avg_hours, weighted_pop:r.total_weighted_pop||0, n_persons:r.total_n||0};
-        })
-      };
-    });
+  function renderOverviewChart(){
+    var ov = buildOverviewTree(sharedFilters);
+    renderMatrixChart(ov.tree, ov.dims, document.getElementById("ov_chart_svg"), document.getElementById("ov_tooltip"),
+      document.getElementById("ov_chart_single"), document.getElementById("ov_chart_facets"), document.getElementById("ov_legend"));
+    document.getElementById("ov_hint").textContent = describeFilters(sharedFilters);
   }
 
   // ================= GENERIC BAR CHART (vertical columns) =================
@@ -931,12 +893,6 @@
   function sexColorFn(skey){ return skey==="1" ? cssVar("--men") : cssVar("--women"); }
   function groupColorFn(skey){ return skey==="A" ? cssVar("--men") : cssVar("--women"); }
   function splitColorFn(skey, idx){ return COLORS[idx % COLORS.length]; }
-
-  function renderOverviewChart(){
-    var rows = overviewChartRows();
-    drawBarChart(rows, document.getElementById("ov_chart_svg"), document.getElementById("ov_tooltip"), document.getElementById("ov_chart_wrap"), sexColorFn);
-    drawLegend(rows, document.getElementById("ov_legend"), sexColorFn);
-  }
 
   // ================= LINE CHART (trend over selected years) =================
   function drawLineChart(rows, svgEl, tooltipEl, boxEl, colorFn){
@@ -1312,13 +1268,11 @@
     });
   };
   document.getElementById("ov_download_btn").onclick = function(){
-    if(ovShowingChart) downloadSVGAsPNG(document.getElementById("ov_chart_svg"), "نمای-کلی-فعالیت‌ها.png");
+    var facetsShown = ovShowingChart && !document.getElementById("ov_chart_facets").hidden;
+    if(ovShowingChart && !facetsShown) downloadSVGAsPNG(document.getElementById("ov_chart_svg"), "نمای-کلی-فعالیت‌ها.png");
     else {
-      var out = [["گروه فعالیت","ساعت-مرد","ساعت-زن"]];
-      ovRowsData.forEach(function(row){
-        out.push([MAJOR_LABELS[row.major], row.bySex["1"]?row.bySex["1"].avg_hours:"", row.bySex["2"]?row.bySex["2"].avg_hours:""]);
-      });
-      downloadCSV("نمای-کلی-فعالیت‌ها.csv", out);
+      var ov = buildOverviewTree(sharedFilters);
+      downloadCSV("نمای-کلی-فعالیت‌ها.csv", matrixTreeAsCSV(ov.tree, ov.dims));
     }
   };
 
