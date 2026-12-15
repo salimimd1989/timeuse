@@ -122,6 +122,23 @@
   .facet-box svg{ width:100%; display:block; overflow:visible; }
   .facet-note{ grid-column:1/-1; font-size:12.5px; color:var(--fg-muted); text-align:center; padding:20px; }
 
+  /* ---- field wells (Power BI style drag-and-drop) ---- */
+  .fw-wrap{ margin:2px 0 16px; border:1px solid var(--border); border-radius:13px; padding:12px 14px; background:var(--panel-2); }
+  .fw-palette{ display:flex; flex-wrap:wrap; gap:8px; padding-bottom:10px; margin-bottom:10px; border-bottom:1px dashed var(--border); min-height:34px; }
+  .fw-chip{ display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:6px 11px; border-radius:999px; background:var(--panel); border:1px solid var(--border); cursor:grab; user-select:none; white-space:nowrap; }
+  .fw-chip:active{ cursor:grabbing; }
+  .fw-chip-x{ font-size:13px; line-height:1; color:var(--fg-muted); cursor:pointer; padding:0 2px; }
+  .fw-chip-x:hover{ color:var(--fg); }
+  .fw-wells{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+  .fw-well{ border:1.5px dashed var(--border); border-radius:11px; padding:9px 10px; transition:border-color .15s, background .15s; }
+  .fw-well.drag-over{ border-color:var(--men); background:color-mix(in srgb, var(--men) 10%, transparent); }
+  .fw-well-label{ font-size:11px; font-weight:700; color:var(--fg-muted); margin-bottom:7px; }
+  .fw-well-slot{ display:flex; flex-wrap:wrap; gap:6px; min-height:30px; align-items:center; }
+  .fw-placeholder{ font-size:11.5px; color:var(--fg-muted); opacity:.75; }
+  .fw-well[data-well="x"] .fw-chip{ border-color:var(--men); }
+  .fw-well[data-well="legend"] .fw-chip{ border-color:#845EF7; }
+  .fw-well[data-well="facets"] .fw-chip{ border-color:#20C997; }
+
   .chart-box{ position:relative; width:100%; min-height:300px; margin-top:0; border:1px solid var(--border); border-radius:12px; padding:14px; background:var(--panel); }
   .chart-box svg{ width:100%; display:block; overflow:visible; }
   .axis text{ fill:var(--fg-muted); font-size:11px; font-family:var(--font); }
@@ -233,7 +250,24 @@
 
       <!-- explore mode body -->
       <div id="explore_body">
-        <p class="hint" style="margin:-4px 0 16px;">هر فیلتری که در کادر پایین بیش از یک گزینه در آن تیک بزنید، به‌صورت خودکار محور تفکیک جدول/نمودار می‌شود — نیازی به انتخاب جداگانه نیست.</p>
+        <div class="fw-wrap">
+          <div class="fw-palette" id="fw_palette"></div>
+          <div class="fw-wells">
+            <div class="fw-well" data-well="x">
+              <div class="fw-well-label">محور افقی (X)</div>
+              <div class="fw-well-slot" id="fw_slot_x"></div>
+            </div>
+            <div class="fw-well" data-well="legend">
+              <div class="fw-well-label">رنگ / سری (Legend)</div>
+              <div class="fw-well-slot" id="fw_slot_legend"></div>
+            </div>
+            <div class="fw-well" data-well="facets">
+              <div class="fw-well-label">چندنموداری (Small multiples)</div>
+              <div class="fw-well-slot" id="fw_slot_facets"></div>
+            </div>
+          </div>
+        </div>
+        <p class="hint" style="margin:-6px 0 16px;">فیلدهای بالا را به یکی از کادرها بکشید (یا رویشان کلیک کنید) تا محور تفکیک جدول و نمودار بشوند — دیگر نیازی به تیک‌زدن چند گزینه نیست. مقدارهای هر فیلد را همچنان از نوار فیلترها در بخش «نمای کلی» انتخاب کنید؛ خالی‌گذاشتنش یعنی همه‌ی گزینه‌ها.</p>
 
         <div class="tiles">
           <div class="tile"><div class="big" id="tile_hours">—</div><div class="lbl">میانگین ساعت در روز</div></div>
@@ -473,15 +507,98 @@
 
   // ---- breakdown (explore mode) ----
   // ================= MATRIX ENGINE =================
-  // Any filter field with 2+ checked values becomes an active breakdown axis (not just
-  // a population filter): its selected values are shown broken out, never blended into
-  // one number. 'wave' (year), when active, always comes first so the result reads as a
-  // trend over time (requested: "whenever two years are picked, show the trend").
-  function activeDimsOf(filters){
-    var dims = FIELD_DEFS.filter(function(d){ return filters[d.id] && filters[d.id].length >= 2; }).map(function(d){ return d.id; });
-    var wi = dims.indexOf("wave");
-    if(wi > 0){ dims.splice(wi,1); dims.unshift("wave"); }
-    return dims;
+  // Which fields become breakdown axes is now explicit (Power BI style "field wells"),
+  // not inferred from checkbox counts: the person drags/clicks a field into the X-axis,
+  // Legend or Small-multiples well, and that assignment alone decides the table/chart
+  // breakdown. Putting "wave" (year) on the X-axis makes the chart a trend line (see
+  // renderMatrixChart). Values to include still come from the shared filter bar; an
+  // empty (unfiltered) selection for a well-assigned field means "all its values".
+  var exploreWells = { x: null, legend: null, facets: [] };
+  function clearFieldFromWells(id){
+    if(exploreWells.x === id) exploreWells.x = null;
+    if(exploreWells.legend === id) exploreWells.legend = null;
+    var fi = exploreWells.facets.indexOf(id);
+    if(fi !== -1) exploreWells.facets.splice(fi,1);
+  }
+  function roleOf(id){
+    if(exploreWells.x === id) return "x";
+    if(exploreWells.legend === id) return "legend";
+    if(exploreWells.facets.indexOf(id) !== -1) return "facet";
+    return null;
+  }
+  function assignField(id, well){
+    clearFieldFromWells(id);
+    if(well === "x") exploreWells.x = id;
+    else if(well === "legend") exploreWells.legend = id;
+    else if(well === "facet"){ if(exploreWells.facets.indexOf(id)===-1) exploreWells.facets.push(id); }
+    renderFieldWells();
+    renderExplore();
+  }
+  function cycleField(id){
+    var r = roleOf(id);
+    if(r === null) assignField(id, "x");
+    else if(r === "x") assignField(id, "legend");
+    else if(r === "legend") assignField(id, "facet");
+    else { clearFieldFromWells(id); renderFieldWells(); renderExplore(); }
+  }
+  function exploreDims(){
+    var out = [];
+    if(exploreWells.x) out.push(exploreWells.x);
+    if(exploreWells.legend) out.push(exploreWells.legend);
+    exploreWells.facets.forEach(function(id){ out.push(id); });
+    return out;
+  }
+  function makeFieldChip(def, opts){
+    var chip = document.createElement("div");
+    chip.className = "fw-chip";
+    chip.textContent = def.label;
+    chip.draggable = true;
+    chip.ondragstart = function(e){ e.dataTransfer.setData("text/plain", def.id); e.dataTransfer.effectAllowed = "move"; };
+    if(opts && opts.removable){
+      var x = document.createElement("span");
+      x.className = "fw-chip-x"; x.textContent = "×";
+      x.onclick = function(e){ e.stopPropagation(); clearFieldFromWells(def.id); renderFieldWells(); renderExplore(); };
+      chip.appendChild(x);
+    } else {
+      chip.onclick = function(){ cycleField(def.id); };
+    }
+    return chip;
+  }
+  function renderFieldWells(){
+    var palette = document.getElementById("fw_palette");
+    var slotX = document.getElementById("fw_slot_x");
+    var slotL = document.getElementById("fw_slot_legend");
+    var slotF = document.getElementById("fw_slot_facets");
+    if(!palette) return;
+    palette.replaceChildren(); slotX.replaceChildren(); slotL.replaceChildren(); slotF.replaceChildren();
+
+    FIELD_DEFS.forEach(function(def){
+      if(roleOf(def.id) === null) palette.appendChild(makeFieldChip(def));
+    });
+    if(palette.children.length === 0){
+      var done = document.createElement("div"); done.className = "fw-placeholder"; done.textContent = "(همه‌ی فیلدها استفاده شده)";
+      palette.appendChild(done);
+    }
+    if(exploreWells.x){ slotX.appendChild(makeFieldChip(defOf(exploreWells.x), {removable:true})); }
+    else { var ph = document.createElement("div"); ph.className = "fw-placeholder"; ph.textContent = "فیلدی را بکشید"; slotX.appendChild(ph); }
+    if(exploreWells.legend){ slotL.appendChild(makeFieldChip(defOf(exploreWells.legend), {removable:true})); }
+    else { var ph2 = document.createElement("div"); ph2.className = "fw-placeholder"; ph2.textContent = "فیلدی را بکشید (اختیاری)"; slotL.appendChild(ph2); }
+    if(exploreWells.facets.length){
+      exploreWells.facets.forEach(function(id){ slotF.appendChild(makeFieldChip(defOf(id), {removable:true})); });
+    } else { var ph3 = document.createElement("div"); ph3.className = "fw-placeholder"; ph3.textContent = "فیلدی را بکشید (اختیاری)"; slotF.appendChild(ph3); }
+  }
+  function initFieldWells(){
+    Array.prototype.forEach.call(document.querySelectorAll(".fw-well"), function(el){
+      var well = el.getAttribute("data-well") === "facets" ? "facet" : el.getAttribute("data-well");
+      el.ondragover = function(e){ e.preventDefault(); el.classList.add("drag-over"); };
+      el.ondragleave = function(){ el.classList.remove("drag-over"); };
+      el.ondrop = function(e){
+        e.preventDefault(); el.classList.remove("drag-over");
+        var id = e.dataTransfer.getData("text/plain");
+        if(id) assignField(id, well);
+      };
+    });
+    renderFieldWells();
   }
   function defOf(dim){ return FIELD_DEFS.filter(function(d){ return d.id===dim; })[0]; }
   function orderedValuesForDim(dim, values){
@@ -499,7 +616,11 @@
   function buildMatrixTree(filters, dims, depth, major, code){
     if(depth >= dims.length) return null;
     var dim = dims[depth];
-    var values = orderedValuesForDim(dim, filters[dim]);
+    // A field put in a well with no explicit value filter ("همه") is broken out by ALL
+    // of its options, not zero — only an explicit checked selection narrows the list.
+    var def = defOf(dim);
+    var raw = (filters[dim] && filters[dim].length) ? filters[dim] : (def ? def.opts.map(function(o){ return o[0]; }) : []);
+    var values = orderedValuesForDim(dim, raw);
     return values.map(function(v){
       var f = Object.assign({}, filters);
       f[dim] = [v];
@@ -1034,7 +1155,7 @@
   var exploreShowingChart = false;
   function renderExplore(){
     renderCodeSelect();
-    var dims = activeDimsOf(sharedFilters);
+    var dims = exploreDims();
     renderChartTitle(dims);
     renderTiles();
     var major = exploreParams.major || "9", code = exploreParams.code || "";
@@ -1069,7 +1190,7 @@
     }
   }
   function exploreTableAsCSV(){
-    var dims = activeDimsOf(sharedFilters);
+    var dims = exploreDims();
     var major = exploreParams.major || "9", code = exploreParams.code || "";
     if(!dims.length){
       var s = computeAvg(sharedFilters, major, code);
@@ -1279,6 +1400,7 @@
     buildSharedFilters();
     buildGroupControls(document.getElementById("grpA_controls"), groupA, groupAMS);
     buildGroupControls(document.getElementById("grpB_controls"), groupB, groupBMS);
+    initFieldWells();
     renderAll();
   }).catch(function(err){
     document.getElementById("status").textContent = "خطا در بارگذاری داده: " + err.message;
