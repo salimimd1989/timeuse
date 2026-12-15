@@ -1060,7 +1060,10 @@
         toggle.textContent = hasChildren ? (isOpen ? "−" : "+") : "";
         if(hasChildren){ toggle.onclick = function(){ exp[myKey] = !exp[myKey]; rerenderFn(); }; }
         var indent = document.createElement("span"); indent.className = "mtx-indent"; indent.style.width = (depth*16)+"px";
-        var lbl = document.createElement("span"); lbl.textContent = node.label;
+        // Prefix every row with its own field's name ("اشتغال فرد: بله"), not just the bare
+        // value ("بله") - at depth>0 the value alone is ambiguous (e.g. "بله/خیر" could be
+        // "اشتغال فرد" or "اشتغال همسر" depending on which dim is nested at that level).
+        var lbl = document.createElement("span"); lbl.textContent = defOf(node.dim).label + ": " + node.label;
         tdFirst.appendChild(indent); tdFirst.appendChild(toggle); tdFirst.appendChild(lbl);
         row.appendChild(tdFirst);
         [node.agg.avg_minutes===null?"—":fmtNum(node.agg.avg_minutes),
@@ -1095,7 +1098,9 @@
       var skey = "single", slabel = "";
       if(colorDim){
         var cNode = leaf.path.filter(function(p){ return p.dim===colorDim; })[0];
-        if(cNode){ skey = cNode.value; slabel = cNode.label; }
+        // Prefix with the field's own name so e.g. two boolean fields ("بله"/"خیر" for
+        // "اشتغال فرد" vs "اشتغال همسر") never look alike in the legend.
+        if(cNode){ skey = cNode.value; slabel = defOf(colorDim).label + ": " + cNode.label; }
       }
       xMap[xNode.value].series.push({ skey:skey, slabel:slabel, avg_minutes:leaf.agg.avg_minutes, avg_hours:leaf.agg.avg_hours, weighted_pop:leaf.agg.total_weighted_pop, n_persons:leaf.agg.total_n });
     });
@@ -1126,7 +1131,7 @@
     facetsWrapEl.replaceChildren();
     var groups = {}, order = [];
     leaves.forEach(function(leaf){
-      var key = facetDims.map(function(fd){ var n = leaf.path.filter(function(p){ return p.dim===fd; })[0]; return n ? n.label : ""; }).join(" — ");
+      var key = facetDims.map(function(fd){ var n = leaf.path.filter(function(p){ return p.dim===fd; })[0]; return n ? (defOf(fd).label + ": " + n.label) : ""; }).join(" — ");
       if(!groups[key]){ groups[key] = []; order.push(key); }
       groups[key].push(leaf);
     });
