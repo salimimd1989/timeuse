@@ -351,7 +351,7 @@
   var MARITAL_LABELS = {"1":"متأهل","2":"بی‌همسر (فوت)","3":"بی‌همسر (طلاق)","4":"هرگز ازدواج نکرده"};
   var BOOL_LABELS = {"True":"بله","False":"خیر"};
   var DIM_LABELS = {age_band:"گروه سنی", sex:"جنس", marital:"وضعیت تأهل", employed:"اشتغال فرد", spouse_employed:"اشتغال همسر", season:"فصل", wave:"سال (موج طرح)"};
-  var FILTER_FIELDS = ["sex","age_band","marital","employed","edu_level","spouse_sex","spouse_marital","spouse_employed","season","wave"];
+  var FILTER_FIELDS = ["sex","age_band","marital","employed","edu_level","child_band","spouse_sex","spouse_marital","spouse_employed","season","wave"];
   var SEASON_ORDER = ["بهار","تابستان","پاییز","زمستان"];
   var RESTRICTED_WAVES = ["1387-1388","1393-1394"];
   var WAVE_WARN_MSG = "داده‌ها یکسان نیست؛ این سال را فقط می‌توانید به‌تنهایی انتخاب کنید.";
@@ -375,6 +375,12 @@
     ["4","کد ۴ (حدس: دیپلم/پیش‌دانشگاهی)"], ["5","کد ۵ (حدس: فوق‌دیپلم)"], ["6","کد ۶ (حدس: لیسانس)"],
     ["7","کد ۷ (حدس: فوق‌لیسانس و بالاتر)"], ["8","کد ۸ (حدس: حوزوی)"], ["9","کد ۹ (حدس: سایر)"]
   ];
+  // تعداد فرزند: مشتق از «نسبت فرد با سرپرست خانوار» (rel_code). فقط برای رکوردِ سرپرست
+  // خانوار (هر دو جنس) و همسرِ سرپرست (فقط زن) مقدار دارد؛ برابر است با شمار اعضای
+  // همان خانوار که نسبتشان با سرپرست «فرزند» ثبت شده. برای بقیه‌ی افراد خانه (ازجمله
+  // خودِ فرزندان) خالی/نامشخص است. برای موج‌های ۱۳۸۷-۱۳۸۸ و ۱۳۹۳-۱۳۹۴ هم محاسبه شده
+  // (چون این فیلد فقط به rel_code نیاز دارد، نه به مدرک تحصیلی یا سایر فیلدهای ناقص آن دو موج).
+  var CHILD_OPTS = [["0","۰"],["1","۱"],["2","۲"],["3","۳"],["4+","۴ به بالا"]];
 
   var FIELD_DEFS = [
     {id:"sex", label:"جنس", opts:SEX_OPTS},
@@ -382,6 +388,7 @@
     {id:"marital", label:"وضعیت تأهل", opts:MARITAL_OPTS},
     {id:"employed", label:"اشتغال فرد", opts:BOOL_OPTS},
     {id:"edu_level", label:"مدرک تحصیلی", opts:EDU_OPTS},
+    {id:"child_band", label:"تعداد فرزند", opts:CHILD_OPTS},
     {id:"spouse_sex", label:"جنس همسر", opts:SEX_OPTS},
     {id:"spouse_marital", label:"تأهل همسر", opts:MARITAL_OPTS},
     {id:"spouse_employed", label:"اشتغال همسر", opts:BOOL_OPTS},
@@ -392,7 +399,7 @@
   var POP = [], ACT = [], CODEBOOK = [];
 
   function emptyFilterSet(){
-    return {sex:[], age_band:[], marital:[], employed:[], edu_level:[], spouse_sex:[], spouse_marital:[], spouse_employed:[], season:[], wave:[]};
+    return {sex:[], age_band:[], marital:[], employed:[], edu_level:[], child_band:[], spouse_sex:[], spouse_marital:[], spouse_employed:[], season:[], wave:[]};
   }
   var sharedFilters = emptyFilterSet();
   var exploreParams = { major:"9", code:null };
@@ -944,9 +951,13 @@
     legendEl.replaceChildren();
     if(!rows.length) return;
     var sKeys = rows[0].series.map(function(s){ return {key:s.skey, label:s.slabel}; });
-    sKeys.forEach(function(s){
+    sKeys.forEach(function(s, idx){
+      // Bars are colored by this same series' position among sKeys
+      // (colorFn(d.s.skey, sKeys.indexOf(d.s.skey)) below) - passing a hardcoded 0
+      // here instead of idx made every legend swatch show COLORS[0] (blue), whatever
+      // the bar's real color actually was.
       var item = document.createElement("div"); item.className = "legend-item";
-      var sw = document.createElement("span"); sw.className = "legend-swatch"; sw.style.background = colorFn(s.key, 0);
+      var sw = document.createElement("span"); sw.className = "legend-swatch"; sw.style.background = colorFn(s.key, idx);
       var lbl = document.createElement("span"); lbl.textContent = s.label;
       item.appendChild(sw); item.appendChild(lbl); legendEl.appendChild(item);
     });
