@@ -35,7 +35,9 @@
   #root{ max-width:1240px; margin:0 auto; padding:32px 20px 70px; }
 
   header.top{ margin-bottom:26px; }
-  .dedication{ font-size:12.5px; font-weight:700; color:var(--fg-muted); letter-spacing:.02em; margin:0 0 6px; }
+  .dedication{ font-size:13.5px; font-weight:700; color:var(--fg-muted); letter-spacing:.02em; margin:0 0 6px; line-height:1.6; }
+  .dedication-sub{ color:#2F9E44; }
+  @media (prefers-color-scheme: dark){ .dedication-sub{ color:#51CF66; } }
   h1{ font-size:24px; font-weight:800; margin:0 0 6px; letter-spacing:-.01em; }
   .subtitle{ color:var(--fg-muted); font-size:13.5px; margin:0; }
   .subtitle a{ color:var(--men); text-decoration:none; font-weight:600; }
@@ -167,7 +169,7 @@
 <body>
 <div id="root">
   <header class="top">
-    <div class="dedication">للحق — دفتر آسیب‌های اجتماعی</div>
+    <div class="dedication">للحق<br><span class="dedication-sub">دفتر آسیب‌های اجتماعی</span></div>
     <h1>داشبورد تعاملی بودجه زمان ایران</h1>
   </header>
 
@@ -341,7 +343,6 @@
       </div>
     </section>
 
-    <footer>داده و کد منبع: <a href="https://github.com/salimimd1989/timeuse" target="_blank" rel="noopener">github.com/salimimd1989/timeuse</a></footer>
   </div>
 </div>
 
