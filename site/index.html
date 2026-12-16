@@ -824,7 +824,12 @@
 
   function renderOverviewChart(){
     var ov = buildOverviewTree(sharedFilters);
-    renderMatrixChart(ov.tree, ov.dims, document.getElementById("ov_chart_svg"), document.getElementById("ov_tooltip"),
+    // buildOverviewTree already puts "wave" among ov.dims whenever 2+ waves are ticked
+    // (it's never excluded from the "extra" detection the way "sex" is), so no tree
+    // rebuild is needed here - just move it to the front so the chart (not the table)
+    // reads as a trend over the selected years.
+    var cd = waveFirst(ov.dims);
+    renderMatrixChart(ov.tree, cd, document.getElementById("ov_chart_svg"), document.getElementById("ov_tooltip"),
       document.getElementById("ov_chart_single"), document.getElementById("ov_chart_facets"), document.getElementById("ov_legend"));
     document.getElementById("ov_hint").textContent = describeFilters(sharedFilters);
   }
@@ -833,7 +838,7 @@
   function drawBarChart(rows, svgEl, tooltipEl, boxEl, colorFn){
     var width = Math.max(280, boxEl.clientWidth || 600);
     var height = 320;
-    var margin = {top:16, right:16, bottom:46, left:48};
+    var margin = {top:16, right:16, bottom:64, left:48};
     var sel = d3.select(svgEl);
     sel.attr("viewBox", "0 0 "+width+" "+height);
     sel.selectAll("*").remove();
@@ -858,7 +863,14 @@
       .attr("y1",function(d){return y(d);}).attr("y2",function(d){return y(d);});
     root.append("g").attr("class","axis").attr("transform","translate(0,"+innerH+")")
       .call(d3.axisBottom(x0).tickSizeOuter(0))
-      .selectAll("text").attr("transform","rotate(-25)").style("text-anchor","end");
+      .selectAll("text")
+        // Rotating a tick label without re-anchoring it after the rotation leaves the
+        // label sitting back over the axis/bars instead of hanging below it - dx/dy
+        // here re-anchor it just under its own tick mark, whatever the label length.
+        .attr("transform", "rotate(-25)")
+        .style("text-anchor", "end")
+        .attr("dx", "-0.6em")
+        .attr("dy", "0.2em");
     root.append("g").attr("class","axis").call(d3.axisLeft(y).ticks(5).tickSizeOuter(0));
 
     var groupG = root.selectAll(".tgroup").data(rows).enter().append("g")
@@ -1067,6 +1079,29 @@
     return order.map(function(k){ return xMap[k]; });
   }
 
+  // Whenever 2+ years (waves) are ticked in the filter bar, every CHART must show a
+  // trend over those years - whether or not "wave" was put in a well (Explore) or
+  // happens to be the table's outer axis (Overview). If "wave" is already one of the
+  // active dims, this just reorders it to the front: flattenLeaves's dim-name lookups
+  // (buildRowsFromLeaves, facet keys) don't care about a dim's position, only its
+  // name, so the existing tree can be reused as-is. If it ISN'T active (nothing was
+  // dragged onto wave's well), a chart-only tree is built with it injected, so the
+  // chart still breaks it out even though the table doesn't.
+  function waveFirst(dims){
+    var cd = dims.slice();
+    var wi = cd.indexOf("wave");
+    if(wi > 0){ cd.splice(wi,1); cd.unshift("wave"); }
+    return cd;
+  }
+  function chartDimsAndTree(dims, tree, major, code){
+    var want = sharedFilters.wave && sharedFilters.wave.length >= 2;
+    if(want && dims.indexOf("wave") === -1){
+      var cd = ["wave"].concat(dims);
+      return { dims: cd, tree: buildMatrixTree(sharedFilters, cd, 0, major, code) };
+    }
+    return { dims: waveFirst(dims), tree: tree };
+  }
+
   // Draws table+chart from a matrix tree. 'wave' as the first active dim means a trend
   // (line chart) over the selected years; a 3rd+ active dim can't fit one chart honestly,
   // so it becomes small multiples (one mini chart per combination of the extra dims).
@@ -1127,8 +1162,9 @@
     if(exploreShowingChart){
       document.getElementById("table_wrap").hidden = true;
       document.getElementById("chart_wrap").hidden = false;
-      if(dims.length){
-        renderMatrixChart(tree, dims, document.getElementById("chart_svg"), document.getElementById("tooltip"),
+      var cd = chartDimsAndTree(dims, tree, major, code);
+      if(cd.dims.length){
+        renderMatrixChart(cd.tree, cd.dims, document.getElementById("chart_svg"), document.getElementById("tooltip"),
           document.getElementById("chart_single"), document.getElementById("chart_facets"), document.getElementById("legend"));
       } else {
         document.getElementById("chart_single").hidden = false; document.getElementById("chart_facets").hidden = true;
