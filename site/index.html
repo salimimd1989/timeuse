@@ -99,6 +99,7 @@
   table.tv tbody tr:not(.mtx-row):nth-child(even) td{ background:color-mix(in srgb, var(--women) 5%, var(--panel)); }
   table.tv tr:hover td{ background:color-mix(in srgb, var(--men) 14%, var(--panel)) !important; }
   table.tv td.split-cell{ color:var(--fg-muted); font-size:12px; }
+  table.tv td.cmp-rowlabel{ font-weight:700; color:var(--fg-muted); background:var(--panel-2) !important; white-space:nowrap; }
   table.tv tr.mtx-row td.mtx-first{ display:flex; align-items:center; gap:6px; }
   .mtx-toggle{ width:18px; height:18px; flex:none; border-radius:5px; border:1px solid var(--border); background:var(--panel-2); color:var(--fg); font-size:12px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
   .mtx-toggle.leaf{ visibility:hidden; }
@@ -1310,18 +1311,31 @@
 
     var thead = document.getElementById("cmp_table_head");
     var tbody = document.getElementById("cmp_table_body");
-    var tr = document.createElement("tr");
-    ["گروه","توصیف فیلترها","دقیقه/روز","ساعت/روز"].forEach(function(h){
-      var th = document.createElement("th"); th.textContent = h; tr.appendChild(th);
+
+    // دو گروه کنار هم، هر کدام یک ستون اصلی؛ ردیف‌ها شاخص‌ها هستند (نه برعکس).
+    var headTr = document.createElement("tr");
+    var thCorner = document.createElement("th"); thCorner.textContent = ""; headTr.appendChild(thCorner);
+    [["گروه الف", "var(--men)"], ["گروه ب", "var(--women)"]].forEach(function(g){
+      var th = document.createElement("th"); th.textContent = g[0];
+      th.style.background = g[1]; th.style.color = "#fff";
+      headTr.appendChild(th);
     });
-    thead.replaceChildren(tr);
+    thead.replaceChildren(headTr);
     tbody.replaceChildren();
-    [["گروه الف", groupA, ra],["گروه ب", groupB, rb]].forEach(function(item){
+
+    var metricRows = [
+      ["توصیف فیلترها", describeFilters(groupA), describeFilters(groupB)],
+      ["میانگین دقیقه در روز", ra.avg_minutes===null?"—":fmtNum(ra.avg_minutes), rb.avg_minutes===null?"—":fmtNum(rb.avg_minutes)],
+      ["میانگین ساعت در روز", ra.avg_hours===null?"—":fmtNum(ra.avg_hours), rb.avg_hours===null?"—":fmtNum(rb.avg_hours)]
+    ];
+    metricRows.forEach(function(r){
       var trr = document.createElement("tr");
-      [item[0], describeFilters(item[1]),
-       item[2].avg_minutes===null?"—":fmtNum(item[2].avg_minutes),
-       item[2].avg_hours===null?"—":fmtNum(item[2].avg_hours)
-      ].forEach(function(txt){ var td=document.createElement("td"); td.textContent=txt; trr.appendChild(td); });
+      r.forEach(function(txt, i){
+        var td = document.createElement("td");
+        td.textContent = txt;
+        if(i===0) td.className = "cmp-rowlabel";
+        trr.appendChild(td);
+      });
       tbody.appendChild(trr);
     });
     return {ra:ra, rb:rb};
