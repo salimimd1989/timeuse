@@ -149,8 +149,10 @@
   .grp-panel .ms-btn{ background:var(--panel); }
   .grp-desc{ font-size:12px; color:var(--fg-muted); min-height:16px; }
 
-  .notes{ margin-top:26px; font-size:12.5px; color:var(--fg-muted); line-height:2; padding:18px 20px; }
-  .notes b{ color:var(--fg); }
+  /* ---- top-level page tabs (آمارهای کلی / گزارش‌گیری) ---- */
+  .page-tabs{ display:flex; gap:8px; background:var(--panel-2); padding:5px; border-radius:13px; width:fit-content; margin-bottom:20px; }
+  .page-tab-btn{ font-family:inherit; font-size:14px; font-weight:700; padding:10px 22px; border-radius:9px; border:none; background:transparent; color:var(--fg-muted); cursor:pointer; transition:all .12s; }
+  .page-tab-btn.active{ background:var(--panel); color:var(--fg); box-shadow:var(--shadow-sm); }
   .status{ font-size:13px; color:var(--fg-muted); padding:50px 0; text-align:center; }
   footer{ margin-top:30px; font-size:12px; color:var(--fg-muted); text-align:center; }
   footer a{ color:inherit; }
@@ -167,8 +169,19 @@
   <div id="status" class="status">در حال بارگذاری داده...</div>
   <div id="app" hidden>
 
+    <!-- shared filters: these drive both pages below, so they live above the tabs -->
+    <div class="card" style="padding:16px; margin-bottom:18px;">
+      <div class="filters-bar" id="shared_filters"></div>
+      <button class="btn" id="resetBtn" type="button" style="margin-top:10px;">پاک‌کردن فیلترها</button>
+    </div>
+
+    <div class="page-tabs">
+      <button class="page-tab-btn active" id="page_overview_btn" type="button">آمارهای کلی</button>
+      <button class="page-tab-btn" id="page_explore_btn" type="button">گزارش‌گیری</button>
+    </div>
+
     <!-- ================= OVERVIEW ================= -->
-    <section class="section">
+    <section class="section" id="page_overview">
       <div class="section-head">
         <h2>نمای کلی: میانگین ساعت در روز برای هر ۹ گروه فعالیت</h2>
         <div class="head-tools">
@@ -196,15 +209,10 @@
           <div id="ov_chart_facets" class="facet-grid" hidden></div>
         </div>
       </div></div>
-
-      <div class="card" style="padding:16px; margin-top:14px;">
-        <div class="filters-bar" id="shared_filters"></div>
-        <button class="btn" id="resetBtn" type="button" style="margin-top:10px;">پاک‌کردن فیلترها</button>
-      </div>
     </section>
 
     <!-- ================= EXPLORE / COMPARE ================= -->
-    <section class="section card" style="padding:22px;">
+    <section class="section card" id="page_explore" style="padding:22px;" hidden>
       <div class="section-head">
         <h2>کاوش عمیق‌تر یک فعالیت</h2>
       </div>
@@ -257,8 +265,6 @@
         <div class="tiles">
           <div class="tile"><div class="big" id="tile_hours">—</div><div class="lbl">میانگین ساعت در روز</div></div>
           <div class="tile"><div class="big" id="tile_minutes">—</div><div class="lbl">میانگین دقیقه در روز</div></div>
-          <div class="tile"><div class="big" id="tile_n">—</div><div class="lbl">تعداد پاسخگو (وزن‌نشده)</div></div>
-          <div class="tile"><div class="big" id="tile_pop">—</div><div class="lbl">جمعیت وزن‌دار این فیلتر</div></div>
         </div>
 
         <div class="section-head">
@@ -329,15 +335,6 @@
         </div></div>
       </div>
     </section>
-
-    <div class="card notes">
-      محاسبه: مجموع دقیقه‌ی وزن‌دار فعالیت تقسیم بر مجموع وزن جمعیتیِ همان فیلتر — یعنی میانگین روی <b>کل جمعیتِ آن گروه</b> است، نه فقط کسانی که آن فعالیت را انجام داده‌اند.
-      <br><b>اشتغال</b> (فرد و همسر) از ستون رسمی اشتغال فرم ۲ گرفته شده، نه از حدس روی کد «وضع فعالیت» — و تنها به معنای «شاغل / غیرشاغل» است، نه تفکیک دقیق «خانه‌دار» یا دلایل دیگر عدم اشتغال.
-      <br><b>همسر</b> فقط برای زوجِ «سرپرست + همسرِ سرپرست» لینک شده؛ زوج‌های دیگر داخل خانواده‌ی گسترده لینک نشده‌اند.
-      <br>جمعیت مرجع فقط پاسخگویانی هستند که دفترچه‌ی فعالیت (فرم ۲، افراد ۱۵ ساله و بیشتر) را تکمیل کرده‌اند.
-      <br><b>موج‌های ۱۳۸۷-۱۳۸۸ و ۱۳۹۳-۱۳۹۴</b> کدگذاری فعالیت‌های متفاوتی دارند، پس فقط در نمای جمعیتی داده دارند و در نمودار/جدول فعالیت خالی نمایش داده می‌شوند. به همین دلیل این دو موج را نمی‌توان هم‌زمان با موج‌های دیگر انتخاب کرد. وزن فردی موج ۱۳۸۷-۱۳۸۸ هم در مقیاسی متفاوت از موج‌های دیگر است؛ ستون «جمعیت وزن‌دار» آن را با موج‌های دیگر مقایسه‌ی مطلق نکنید (میانگین‌های ساعت در روز درست و قابل‌مقایسه‌اند).
-      <br>هر ترکیب «موج + فصل» در داده یک سرشماری جمعیتی مستقل است (در کل ۱۶ ترکیب). عدد «جمعیت وزن‌دار» همیشه <b>میانگینِ این سرشماری‌های منتخب</b> را نشان می‌دهد، نه جمعِ ساده‌ی آن‌ها — در غیر این‌صورت وقتی چند موج/فصل با هم انتخاب شوند، عدد جمعیت به‌اشتباه چندبرابر می‌شد. میانگین ساعت در روز از این مسئله اثر نمی‌گیرد و همیشه صحیح است.
-    </div>
 
     <footer>داده و کد منبع: <a href="https://github.com/salimimd1989/timeuse" target="_blank" rel="noopener">github.com/salimimd1989/timeuse</a></footer>
   </div>
@@ -834,11 +831,66 @@
     document.getElementById("ov_hint").textContent = describeFilters(sharedFilters);
   }
 
+  // Wraps an axis tick label onto up to 2 lines instead of rotating it - a label that
+  // hangs straight down from its own tick, even across two short lines, never drifts
+  // sideways into a neighboring bar the way a rotated one can once the page is resized.
+  // (Based on the common D3 tick-wrap idiom: resetting y on each tspan and multiplying
+  // dy by the line number is what makes line 2+ sit below line 1 instead of on top of it.)
+  function wrapAxisText(selection, width){
+    var maxLines = 2;
+    selection.each(function(){
+      var text = d3.select(this);
+      var words = text.text().split(/\s+/).reverse();
+      var word, line = [], lineNumber = 0;
+      var lineHeight = 1.1;
+      var y = text.attr("y") || 0;
+      var dy = parseFloat(text.attr("dy")) || 0;
+      var tspan = text.text(null).append("tspan").attr("x", 0).attr("y", y).attr("dy", dy + "em");
+      while((word = words.pop()) !== undefined){
+        line.push(word);
+        tspan.text(line.join(" "));
+        if(tspan.node().getComputedTextLength() > width && line.length > 1){
+          line.pop();
+          tspan.text(line.join(" "));
+          if(lineNumber + 1 >= maxLines){
+            var shown = [word].concat(words.slice().reverse()).join(" ");
+            words = [];
+            var t2 = text.append("tspan").attr("x", 0).attr("y", y).attr("dy", (++lineNumber*lineHeight+dy)+"em").text(shown);
+            while(t2.node().getComputedTextLength() > width && shown.length > 1){
+              shown = shown.slice(0, -1);
+              t2.text(shown + "…");
+            }
+            break;
+          }
+          line = [word];
+          tspan = text.append("tspan").attr("x", 0).attr("y", y).attr("dy", (++lineNumber*lineHeight+dy)+"em").text(word);
+        }
+      }
+    });
+  }
+  // Centered axis-name labels below the x-axis and rotated beside the y-axis - "what
+  // am I even looking at" shouldn't depend on hovering a bar for the tooltip.
+  function addAxisTitles(root, innerW, innerH, margin, xTitle, yTitle){
+    if(xTitle){
+      root.append("text").attr("class","axis-title")
+        .attr("x", innerW/2).attr("y", innerH + 58).attr("text-anchor","middle")
+        .style("font-size","11.5px").style("font-weight","700").style("fill", cssVar("--fg-muted"))
+        .text(xTitle);
+    }
+    if(yTitle){
+      root.append("text").attr("class","axis-title")
+        .attr("transform","rotate(-90)")
+        .attr("x", -(innerH/2)).attr("y", -(margin.left-14)).attr("text-anchor","middle")
+        .style("font-size","11.5px").style("font-weight","700").style("fill", cssVar("--fg-muted"))
+        .text(yTitle);
+    }
+  }
+
   // ================= GENERIC BAR CHART (vertical columns) =================
-  function drawBarChart(rows, svgEl, tooltipEl, boxEl, colorFn){
+  function drawBarChart(rows, svgEl, tooltipEl, boxEl, colorFn, xTitle, yTitle){
     var width = Math.max(280, boxEl.clientWidth || 600);
     var height = 320;
-    var margin = {top:16, right:16, bottom:64, left:48};
+    var margin = {top:16, right:16, bottom:78, left:54};
     var sel = d3.select(svgEl);
     sel.attr("viewBox", "0 0 "+width+" "+height);
     sel.selectAll("*").remove();
@@ -863,15 +915,9 @@
       .attr("y1",function(d){return y(d);}).attr("y2",function(d){return y(d);});
     root.append("g").attr("class","axis").attr("transform","translate(0,"+innerH+")")
       .call(d3.axisBottom(x0).tickSizeOuter(0))
-      .selectAll("text")
-        // Rotating a tick label without re-anchoring it after the rotation leaves the
-        // label sitting back over the axis/bars instead of hanging below it - dx/dy
-        // here re-anchor it just under its own tick mark, whatever the label length.
-        .attr("transform", "rotate(-25)")
-        .style("text-anchor", "end")
-        .attr("dx", "-0.6em")
-        .attr("dy", "0.2em");
+      .selectAll(".tick text").call(wrapAxisText, x0.bandwidth());
     root.append("g").attr("class","axis").call(d3.axisLeft(y).ticks(5).tickSizeOuter(0));
+    addAxisTitles(root, innerW, innerH, margin, xTitle, yTitle);
 
     var groupG = root.selectAll(".tgroup").data(rows).enter().append("g")
       .attr("class","tgroup").attr("transform", function(r){ return "translate("+x0(r.label)+",0)"; });
@@ -887,7 +933,7 @@
       .on("mousemove", function(event, d){
         tooltipEl.style.opacity = 1;
         var pre = d.s.slabel ? (d.s.slabel+" — ") : "";
-        tooltipEl.textContent = pre+d.label+": "+(d.s.avg_minutes===null?"—":d.s.avg_minutes)+" دقیقه/روز ("+(d.s.avg_hours===null?"—":d.s.avg_hours)+" ساعت) — جمعیت وزن‌دار: "+ (d.s.weighted_pop||0).toLocaleString("fa-IR");
+        tooltipEl.textContent = pre+d.label+": "+(d.s.avg_minutes===null?"—":d.s.avg_minutes)+" دقیقه/روز ("+(d.s.avg_hours===null?"—":d.s.avg_hours)+" ساعت)";
         var rect = boxEl.getBoundingClientRect();
         tooltipEl.style.left = (event.clientX - rect.left + 10) + "px";
         tooltipEl.style.top = (event.clientY - rect.top - 28) + "px";
@@ -910,10 +956,10 @@
   function splitColorFn(skey, idx){ return COLORS[idx % COLORS.length]; }
 
   // ================= LINE CHART (trend over selected years) =================
-  function drawLineChart(rows, svgEl, tooltipEl, boxEl, colorFn){
+  function drawLineChart(rows, svgEl, tooltipEl, boxEl, colorFn, xTitle, yTitle){
     var width = Math.max(280, boxEl.clientWidth || 600);
     var height = 320;
-    var margin = {top:16, right:16, bottom:46, left:48};
+    var margin = {top:16, right:16, bottom:78, left:54};
     var sel = d3.select(svgEl);
     sel.attr("viewBox", "0 0 "+width+" "+height);
     sel.selectAll("*").remove();
@@ -933,8 +979,11 @@
     root.append("g").selectAll("line").data(y.ticks(5)).enter().append("line")
       .attr("class","grid-line").attr("x1",0).attr("x2",innerW)
       .attr("y1",function(d){return y(d);}).attr("y2",function(d){return y(d);});
-    root.append("g").attr("class","axis").attr("transform","translate(0,"+innerH+")").call(d3.axisBottom(x).tickSizeOuter(0));
+    root.append("g").attr("class","axis").attr("transform","translate(0,"+innerH+")")
+      .call(d3.axisBottom(x).tickSizeOuter(0))
+      .selectAll(".tick text").call(wrapAxisText, Math.max(60, innerW / Math.max(1,rows.length)));
     root.append("g").attr("class","axis").call(d3.axisLeft(y).ticks(5).tickSizeOuter(0));
+    addAxisTitles(root, innerW, innerH, margin, xTitle, yTitle);
 
     var lineGen = d3.line()
       .defined(function(d){ return d.avg_minutes!==null && d.avg_minutes!==undefined; })
@@ -955,7 +1004,7 @@
         .on("mousemove", function(event, d){
           tooltipEl.style.opacity = 1;
           var pre = d.slabel ? (d.slabel+" — ") : "";
-          tooltipEl.textContent = pre+d.label+": "+(d.avg_minutes===null?"—":d.avg_minutes)+" دقیقه/روز ("+(d.avg_hours===null?"—":d.avg_hours)+" ساعت) — جمعیت وزن‌دار: "+ (d.weighted_pop||0).toLocaleString("fa-IR");
+          tooltipEl.textContent = pre+d.label+": "+(d.avg_minutes===null?"—":d.avg_minutes)+" دقیقه/روز ("+(d.avg_hours===null?"—":d.avg_hours)+" ساعت)";
           var rect = boxEl.getBoundingClientRect();
           tooltipEl.style.left = (event.clientX - rect.left + 10) + "px";
           tooltipEl.style.top = (event.clientY - rect.top - 28) + "px";
@@ -999,8 +1048,6 @@
     var s = computeAvg(sharedFilters, exploreParams.major || "9", exploreParams.code || "");
     document.getElementById("tile_hours").textContent = s.avg_hours===null?"—":fmtNum(s.avg_hours);
     document.getElementById("tile_minutes").textContent = s.avg_minutes===null?"—":fmtNum(s.avg_minutes);
-    document.getElementById("tile_n").textContent = fmtNum(s.total_n);
-    document.getElementById("tile_pop").textContent = fmtNum(s.total_weighted_pop);
   }
 
   // Renders a nested, expandable matrix: a row per value of dims[0], a "+" to drill
@@ -1009,7 +1056,7 @@
   function renderMatrixTable(headEl, bodyEl, tree, dims, stageKey, rerenderFn){
     var tr = document.createElement("tr");
     var labelHead = dims.length ? dims.map(function(d){ return defOf(d).label; }).join(" / ") : "گروه";
-    [labelHead,"دقیقه/روز","ساعت/روز","جمعیت وزن‌دار","تعداد نمونه"].forEach(function(h){
+    [labelHead,"دقیقه/روز","ساعت/روز"].forEach(function(h){
       var th=document.createElement("th"); th.textContent=h; tr.appendChild(th);
     });
     headEl.replaceChildren(tr);
@@ -1038,8 +1085,7 @@
         tdFirst.appendChild(indent); tdFirst.appendChild(toggle); tdFirst.appendChild(lbl);
         row.appendChild(tdFirst);
         [node.agg.avg_minutes===null?"—":fmtNum(node.agg.avg_minutes),
-         node.agg.avg_hours===null?"—":fmtNum(node.agg.avg_hours),
-         fmtNum(node.agg.total_weighted_pop), fmtNum(node.agg.total_n)
+         node.agg.avg_hours===null?"—":fmtNum(node.agg.avg_hours)
         ].forEach(function(txt){ var td=document.createElement("td"); td.textContent=txt; row.appendChild(td); });
         bodyEl.appendChild(row);
         if(hasChildren && isOpen) renderNodes(node.children, depth+1, myKey);
@@ -1049,11 +1095,11 @@
   }
 
   function matrixTreeAsCSV(tree, dims){
-    var header = dims.map(function(d){ return defOf(d).label; }).concat(["دقیقه/روز","ساعت/روز","جمعیت وزن‌دار","تعداد نمونه"]);
+    var header = dims.map(function(d){ return defOf(d).label; }).concat(["دقیقه/روز","ساعت/روز"]);
     var out = [header];
     flattenLeaves(tree, []).forEach(function(leaf){
       var row = dims.map(function(d){ var n = leaf.path.filter(function(p){ return p.dim===d; })[0]; return n ? n.label : ""; });
-      row.push(leaf.agg.avg_minutes, leaf.agg.avg_hours, leaf.agg.total_weighted_pop, leaf.agg.total_n);
+      row.push(leaf.agg.avg_minutes, leaf.agg.avg_hours);
       out.push(row);
     });
     return out;
@@ -1111,12 +1157,14 @@
     var chartDims = dims.slice(0,2);
     var facetDims = dims.slice(2);
     var colorFn = chartDims[1]==="sex" ? sexColorFn : splitColorFn;
+    var xTitle = chartDims[0] ? defOf(chartDims[0]).label : null;
+    var yTitle = "دقیقه در روز";
 
     if(facetDims.length === 0){
       singleWrapEl.hidden = false; facetsWrapEl.hidden = true;
       var rows = buildRowsFromLeaves(leaves, chartDims);
-      if(isTrend) drawLineChart(rows, svgEl, tooltipEl, singleWrapEl, colorFn);
-      else drawBarChart(rows, svgEl, tooltipEl, singleWrapEl, colorFn);
+      if(isTrend) drawLineChart(rows, svgEl, tooltipEl, singleWrapEl, colorFn, xTitle, yTitle);
+      else drawBarChart(rows, svgEl, tooltipEl, singleWrapEl, colorFn, xTitle, yTitle);
       drawLegend(chartDims[1] ? rows : [], legendEl, colorFn);
       return;
     }
@@ -1136,16 +1184,25 @@
       legendEl.replaceChildren();
       return;
     }
-    order.forEach(function(key){
+    // Build every facet box and append it to the grid FIRST, before measuring any of
+    // them: a box's clientWidth read right after it alone is appended reflects a grid
+    // with just 1 item (CSS grid's auto-fit gives that lone box the whole row), not the
+    // final N-column layout it settles into once its sibling boxes arrive - drawing a
+    // chart from that stale width left earlier facets badly mis-scaled next to later
+    // ones. Only once every box already shares the grid is each one's width final.
+    var boxes = order.map(function(key){
       var box = document.createElement("div"); box.className = "facet-box";
       var title = document.createElement("div"); title.className = "facet-title"; title.textContent = key;
       var svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
       var tip = document.createElement("div"); tip.className = "tooltip";
       box.appendChild(title); box.appendChild(svg); box.appendChild(tip);
       facetsWrapEl.appendChild(box);
-      var rows = buildRowsFromLeaves(groups[key], chartDims);
-      if(isTrend) drawLineChart(rows, svg, tip, box, colorFn);
-      else drawBarChart(rows, svg, tip, box, colorFn);
+      return { key:key, box:box, svg:svg, tip:tip };
+    });
+    boxes.forEach(function(b){
+      var rows = buildRowsFromLeaves(groups[b.key], chartDims);
+      if(isTrend) drawLineChart(rows, b.svg, b.tip, b.box, colorFn, xTitle, yTitle);
+      else drawBarChart(rows, b.svg, b.tip, b.box, colorFn, xTitle, yTitle);
     });
     legendEl.replaceChildren();
     if(chartDims[1]) drawLegend(buildRowsFromLeaves(groups[order[0]], chartDims), legendEl, colorFn);
@@ -1179,11 +1236,11 @@
         document.getElementById("table_head").replaceChildren();
         document.getElementById("table_body").replaceChildren();
         var tr = document.createElement("tr");
-        ["گروه","دقیقه/روز","ساعت/روز","جمعیت وزن‌دار","تعداد نمونه"].forEach(function(h){ var th=document.createElement("th"); th.textContent=h; tr.appendChild(th); });
+        ["گروه","دقیقه/روز","ساعت/روز"].forEach(function(h){ var th=document.createElement("th"); th.textContent=h; tr.appendChild(th); });
         document.getElementById("table_head").appendChild(tr);
         var s = computeAvg(sharedFilters, major, code);
         var row = document.createElement("tr");
-        ["کل جمعیت فیلترشده", s.avg_minutes===null?"—":fmtNum(s.avg_minutes), s.avg_hours===null?"—":fmtNum(s.avg_hours), fmtNum(s.total_weighted_pop), fmtNum(s.total_n)]
+        ["کل جمعیت فیلترشده", s.avg_minutes===null?"—":fmtNum(s.avg_minutes), s.avg_hours===null?"—":fmtNum(s.avg_hours)]
           .forEach(function(txt){ var td=document.createElement("td"); td.textContent=txt; row.appendChild(td); });
         document.getElementById("table_body").appendChild(row);
       }
@@ -1194,7 +1251,7 @@
     var major = exploreParams.major || "9", code = exploreParams.code || "";
     if(!dims.length){
       var s = computeAvg(sharedFilters, major, code);
-      return [["گروه","دقیقه/روز","ساعت/روز","جمعیت وزن‌دار","تعداد نمونه"], ["کل جمعیت فیلترشده", s.avg_minutes, s.avg_hours, s.total_weighted_pop, s.total_n]];
+      return [["گروه","دقیقه/روز","ساعت/روز"], ["کل جمعیت فیلترشده", s.avg_minutes, s.avg_hours]];
     }
     var tree = buildMatrixTree(sharedFilters, dims, 0, major, code);
     return matrixTreeAsCSV(tree, dims);
@@ -1213,7 +1270,7 @@
     var thead = document.getElementById("cmp_table_head");
     var tbody = document.getElementById("cmp_table_body");
     var tr = document.createElement("tr");
-    ["گروه","توصیف فیلترها","دقیقه/روز","ساعت/روز","جمعیت وزن‌دار","تعداد نمونه"].forEach(function(h){
+    ["گروه","توصیف فیلترها","دقیقه/روز","ساعت/روز"].forEach(function(h){
       var th = document.createElement("th"); th.textContent = h; tr.appendChild(th);
     });
     thead.replaceChildren(tr);
@@ -1222,8 +1279,7 @@
       var trr = document.createElement("tr");
       [item[0], describeFilters(item[1]),
        item[2].avg_minutes===null?"—":fmtNum(item[2].avg_minutes),
-       item[2].avg_hours===null?"—":fmtNum(item[2].avg_hours),
-       fmtNum(item[2].total_weighted_pop), fmtNum(item[2].total_n)
+       item[2].avg_hours===null?"—":fmtNum(item[2].avg_hours)
       ].forEach(function(txt){ var td=document.createElement("td"); td.textContent=txt; trr.appendChild(td); });
       tbody.appendChild(trr);
     });
@@ -1246,7 +1302,7 @@
     document.getElementById("grpA_desc").textContent = describeFilters(groupA);
     document.getElementById("grpB_desc").textContent = describeFilters(groupB);
     var rows = compareRows();
-    drawBarChart(rows, document.getElementById("cmp_chart_svg"), document.getElementById("cmp_tooltip"), document.getElementById("cmp_chart_wrap"), groupColorFn);
+    drawBarChart(rows, document.getElementById("cmp_chart_svg"), document.getElementById("cmp_tooltip"), document.getElementById("cmp_chart_wrap"), groupColorFn, "گروه فعالیت", "دقیقه در روز");
     drawLegend(rows, document.getElementById("cmp_legend"), groupColorFn);
   }
   function renderCompare(){
@@ -1262,6 +1318,25 @@
   document.getElementById("resetBtn").onclick = function(){
     FIELD_DEFS.forEach(function(def){ sharedFilters[def.id] = []; if(sharedMS[def.id]) sharedMS[def.id].refresh(); });
     renderAll();
+  };
+
+  // ---- top-level page tabs: آمارهای کلی (Overview) / گزارش‌گیری (Explore+Compare) ----
+  document.getElementById("page_overview_btn").onclick = function(){
+    this.classList.add("active");
+    document.getElementById("page_explore_btn").classList.remove("active");
+    document.getElementById("page_overview").hidden = false;
+    document.getElementById("page_explore").hidden = true;
+    // a chart drawn while its tab was hidden measured a 0-width box, so redraw once
+    // this tab is visible again - same fix the window-resize handler relies on below.
+    if(ovShowingChart) renderOverviewChart();
+  };
+  document.getElementById("page_explore_btn").onclick = function(){
+    this.classList.add("active");
+    document.getElementById("page_overview_btn").classList.remove("active");
+    document.getElementById("page_explore").hidden = false;
+    document.getElementById("page_overview").hidden = true;
+    if(currentMode==="explore" && exploreShowingChart) renderExplore();
+    if(currentMode==="compare" && cmpShowingChart) renderCompareChartView();
   };
 
   document.getElementById("f_major").onchange = function(){ exploreParams.major = this.value; renderAll(); };
@@ -1362,9 +1437,9 @@
       var ra = computeAvg(groupA, major, exploreParams.code||"");
       var rb = computeAvg(groupB, major, exploreParams.code||"");
       downloadCSV("مقایسه-دو-گروه.csv", [
-        ["گروه","توصیف فیلترها","دقیقه/روز","ساعت/روز","جمعیت وزن‌دار","تعداد نمونه"],
-        ["گروه الف", describeFilters(groupA), ra.avg_minutes, ra.avg_hours, ra.total_weighted_pop, ra.total_n],
-        ["گروه ب", describeFilters(groupB), rb.avg_minutes, rb.avg_hours, rb.total_weighted_pop, rb.total_n]
+        ["گروه","توصیف فیلترها","دقیقه/روز","ساعت/روز"],
+        ["گروه الف", describeFilters(groupA), ra.avg_minutes, ra.avg_hours],
+        ["گروه ب", describeFilters(groupB), rb.avg_minutes, rb.avg_hours]
       ]);
     }
   };
