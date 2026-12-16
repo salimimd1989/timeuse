@@ -589,7 +589,10 @@
   // (buildOverviewTree below): it isn't a filter field in FIELD_DEFS, it's the
   // computeAvg(..., major, code) parameter, so it needs its own small def here just
   // for the header/row label.
-  function defOf(dim){ if(dim === "major") return {id:"major", label:"گروه فعالیت"}; return FIELD_DEFS.filter(function(d){ return d.id===dim; })[0]; }
+  function defOf(dim){
+    if(dim === "major") return { id:"major", label:"گروه فعالیت", opts: MAJOR_ORDER.map(function(m){ return [m, MAJOR_LABELS[m] || m]; }) };
+    return FIELD_DEFS.filter(function(d){ return d.id===dim; })[0];
+  }
   function orderedValuesForDim(dim, values){
     var def = defOf(dim);
     if(def){
