@@ -62,8 +62,10 @@
   /* ---- filters: multi-select ---- */
   .filters-bar{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; align-items:flex-start; }
   .ms{ position:relative; }
-  .ms-btn{ font-family:inherit; font-size:12.5px; font-weight:600; padding:8px 13px; border-radius:9px; border:1px solid var(--border); background:var(--panel-2); color:var(--fg); cursor:pointer; min-width:120px; text-align:right; white-space:nowrap; }
+  .ms-btn{ font-family:inherit; font-size:12.5px; font-weight:600; padding:7px 13px; border-radius:9px; border:1px solid var(--border); background:var(--panel-2); color:var(--fg); cursor:pointer; min-width:120px; text-align:right; white-space:nowrap; display:inline-flex; align-items:center; gap:8px; }
   .ms-btn:hover{ border-color:var(--fg-muted); }
+  .ms-icon{ flex:none; width:22px; height:22px; border-radius:7px; display:inline-flex; align-items:center; justify-content:center; font-size:12.5px; line-height:1; box-shadow:0 1px 3px rgba(0,0,0,.18); }
+  .ms-text{ overflow:hidden; text-overflow:ellipsis; }
   .ms-panel{ position:absolute; top:calc(100% + 6px); right:0; z-index:30; background:var(--panel); border:1px solid var(--border); border-radius:11px; box-shadow:var(--shadow); padding:8px; min-width:180px; max-height:260px; overflow:auto; }
   .ms-opt{ display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:7px; font-size:12.5px; cursor:pointer; white-space:nowrap; }
   .ms-opt:hover{ background:var(--panel-2); }
@@ -92,18 +94,21 @@
   .tablewrap{ overflow-x:auto; border:1px solid var(--border); border-radius:12px; }
   table.tv{ width:100%; border-collapse:collapse; font-size:13px; }
   table.tv th, table.tv td{ text-align:right; padding:9px 12px; border:1px solid var(--border); font-variant-numeric:tabular-nums; }
-  table.tv th{ color:var(--fg-muted); font-weight:700; font-size:11.5px; background:var(--panel-2); }
-  table.tv tr:hover td{ background:var(--panel-2); }
+  table.tv th{ color:#fff; font-weight:700; font-size:11.5px; background:linear-gradient(135deg, var(--men), #845EF7 55%, var(--women)); border-color:color-mix(in srgb, var(--men) 40%, var(--border)); }
+  table.tv tbody tr:not(.mtx-row):nth-child(odd) td{ background:color-mix(in srgb, var(--men) 4%, var(--panel)); }
+  table.tv tbody tr:not(.mtx-row):nth-child(even) td{ background:color-mix(in srgb, var(--women) 5%, var(--panel)); }
+  table.tv tr:hover td{ background:color-mix(in srgb, var(--men) 14%, var(--panel)) !important; }
   table.tv td.split-cell{ color:var(--fg-muted); font-size:12px; }
   table.tv tr.mtx-row td.mtx-first{ display:flex; align-items:center; gap:6px; }
   .mtx-toggle{ width:18px; height:18px; flex:none; border-radius:5px; border:1px solid var(--border); background:var(--panel-2); color:var(--fg); font-size:12px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
   .mtx-toggle.leaf{ visibility:hidden; }
   .mtx-indent{ display:inline-block; }
-  .mtx-row.depth-0 td{ font-weight:700; }
-  .mtx-row.depth-1{ background:color-mix(in srgb, var(--panel-2) 55%, transparent); }
-  .mtx-row.depth-2{ background:color-mix(in srgb, var(--panel-2) 85%, transparent); }
+  .mtx-row.depth-0 td{ font-weight:700; background:color-mix(in srgb, #845EF7 9%, var(--panel)); }
+  .mtx-row.depth-1{ background:color-mix(in srgb, var(--men) 7%, var(--panel)); }
+  .mtx-row.depth-2{ background:color-mix(in srgb, var(--women) 7%, var(--panel)); }
   .facet-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
-  .facet-box{ border:1px solid var(--border); border-radius:12px; padding:10px; }
+  .facet-box{ position:relative; border:1px solid var(--border); border-radius:12px; padding:10px; }
+  .chart-inner{ position:relative; }
   .facet-title{ font-size:11.5px; font-weight:700; color:var(--fg-muted); margin-bottom:6px; text-align:center; }
   .facet-box svg{ width:100%; display:block; overflow:visible; }
   .facet-note{ grid-column:1/-1; font-size:12.5px; color:var(--fg-muted); text-align:center; padding:20px; }
@@ -163,7 +168,6 @@
   <header class="top">
     <div class="dedication">للحق — دفتر آسیب‌های اجتماعی</div>
     <h1>داشبورد تعاملی بودجه زمان ایران</h1>
-    <p class="subtitle">طرح آمارگیری گذران وقت در مناطق شهری، مرکز آمار ایران — داده پردازش‌شده از <a href="https://github.com/salimimd1989/timeuse" target="_blank" rel="noopener">salimimd1989/timeuse</a></p>
   </header>
 
   <div id="status" class="status">در حال بارگذاری داده...</div>
@@ -201,7 +205,7 @@
           <table class="tv"><thead id="ov_table_head"></thead><tbody id="ov_table_body"></tbody></table>
         </div>
         <div class="chart-box" id="ov_chart_wrap" hidden>
-          <div id="ov_chart_single">
+          <div id="ov_chart_single" class="chart-inner">
             <svg id="ov_chart_svg" role="img" aria-label="نمودار ستونی میانگین ساعت بر حسب گروه فعالیت و جنس"></svg>
             <div class="tooltip" id="ov_tooltip"></div>
             <div class="legend" id="ov_legend"></div>
@@ -285,7 +289,7 @@
             <table class="tv"><thead id="table_head"></thead><tbody id="table_body"></tbody></table>
           </div>
           <div class="chart-box" id="chart_wrap" hidden>
-            <div id="chart_single">
+            <div id="chart_single" class="chart-inner">
               <svg id="chart_svg" role="img" aria-label="نمودار ستونی میانگین دقیقه در روز"></svg>
               <div class="tooltip" id="tooltip"></div>
               <div class="legend" id="legend"></div>
@@ -383,17 +387,17 @@
   var CHILD_OPTS = [["0","۰"],["1","۱"],["2","۲"],["3","۳"],["4+","۴ به بالا"]];
 
   var FIELD_DEFS = [
-    {id:"sex", label:"جنس", opts:SEX_OPTS},
-    {id:"age_band", label:"گروه سنی", opts:AGE_OPTS},
-    {id:"marital", label:"وضعیت تأهل", opts:MARITAL_OPTS},
-    {id:"employed", label:"اشتغال فرد", opts:BOOL_OPTS},
-    {id:"edu_level", label:"مدرک تحصیلی", opts:EDU_OPTS},
-    {id:"child_band", label:"تعداد فرزند", opts:CHILD_OPTS},
-    {id:"spouse_sex", label:"جنس همسر", opts:SEX_OPTS},
-    {id:"spouse_marital", label:"تأهل همسر", opts:MARITAL_OPTS},
-    {id:"spouse_employed", label:"اشتغال همسر", opts:BOOL_OPTS},
-    {id:"wave", label:"سال (موج)", opts:WAVE_OPTS, wave:true},
-    {id:"season", label:"فصل", opts:SEASON_OPTS}
+    {id:"sex", label:"جنس", opts:SEX_OPTS, icon:"⚥", color:"#E64980"},
+    {id:"age_band", label:"گروه سنی", opts:AGE_OPTS, icon:"🎂", color:"#F59F00"},
+    {id:"marital", label:"وضعیت تأهل", opts:MARITAL_OPTS, icon:"💍", color:"#AE3EC9"},
+    {id:"employed", label:"اشتغال فرد", opts:BOOL_OPTS, icon:"💼", color:"#12B886"},
+    {id:"edu_level", label:"مدرک تحصیلی", opts:EDU_OPTS, icon:"🎓", color:"#7950F2"},
+    {id:"child_band", label:"تعداد فرزند", opts:CHILD_OPTS, icon:"👶", color:"#FA5252"},
+    {id:"spouse_sex", label:"جنس همسر", opts:SEX_OPTS, icon:"⚥", color:"#F06595"},
+    {id:"spouse_marital", label:"تأهل همسر", opts:MARITAL_OPTS, icon:"💍", color:"#9775FA"},
+    {id:"spouse_employed", label:"اشتغال همسر", opts:BOOL_OPTS, icon:"💼", color:"#20C997"},
+    {id:"wave", label:"سال (موج)", opts:WAVE_OPTS, wave:true, icon:"📅", color:"#228BE6"},
+    {id:"season", label:"فصل", opts:SEASON_OPTS, icon:"🍂", color:"#FD7E14"}
   ];
 
   var POP = [], ACT = [], CODEBOOK = [];
@@ -717,13 +721,24 @@
     var btn = document.createElement("button"); btn.type="button"; btn.className="ms-btn";
     var panel = document.createElement("div"); panel.className="ms-panel"; panel.style.display="none";
 
+    var iconEl = null, textEl = null;
+    if(def.icon){
+      iconEl = document.createElement("span"); iconEl.className = "ms-icon";
+      iconEl.style.background = def.color || "#4C6EF5";
+      iconEl.textContent = def.icon;
+      btn.appendChild(iconEl);
+      textEl = document.createElement("span"); textEl.className = "ms-text";
+      btn.appendChild(textEl);
+    }
+
     function refreshBtn(){
       var arr = stateObj[def.id];
       var txt;
       if(!arr || !arr.length) txt = "همه";
       else if(arr.length<=2) txt = labelsOf(def, arr).join("، ");
       else txt = arr.length+" مورد";
-      btn.textContent = def.label+": "+txt;
+      if(textEl) textEl.textContent = def.label+": "+txt;
+      else btn.textContent = def.label+": "+txt;
     }
 
     def.opts.forEach(function(opt){
@@ -893,6 +908,25 @@
     }
   }
 
+  // Places a chart tooltip near the cursor, anchored to the box the mouse is actually
+  // inside (boxEl, which must be tooltipEl's positioned ancestor - see .chart-inner /
+  // .facet-box), and keeps the bubble from spilling past that box's own edges so it
+  // never ends up rendered far from the cursor (e.g. clipped against a facet on the
+  // other side of the grid, or hanging off the page on narrow screens).
+  function positionTooltip(tooltipEl, boxEl, event){
+    var rect = boxEl.getBoundingClientRect();
+    var x = event.clientX - rect.left, y = event.clientY - rect.top;
+    var tw = tooltipEl.offsetWidth, th = tooltipEl.offsetHeight;
+    var left = x + 12;
+    if(left + tw > rect.width) left = x - 12 - tw;
+    if(left < 0) left = Math.max(0, Math.min(x, rect.width - tw));
+    var top = y - 28;
+    if(top < 0) top = y + 14;
+    if(top + th > rect.height) top = Math.max(0, rect.height - th);
+    tooltipEl.style.left = left + "px";
+    tooltipEl.style.top = top + "px";
+  }
+
   // ================= GENERIC BAR CHART (vertical columns) =================
   function drawBarChart(rows, svgEl, tooltipEl, boxEl, colorFn, xTitle, yTitle){
     var width = Math.max(280, boxEl.clientWidth || 600);
@@ -941,9 +975,7 @@
         tooltipEl.style.opacity = 1;
         var pre = d.s.slabel ? (d.s.slabel+" — ") : "";
         tooltipEl.textContent = pre+d.label+": "+(d.s.avg_minutes===null?"—":d.s.avg_minutes)+" دقیقه/روز ("+(d.s.avg_hours===null?"—":d.s.avg_hours)+" ساعت)";
-        var rect = boxEl.getBoundingClientRect();
-        tooltipEl.style.left = (event.clientX - rect.left + 10) + "px";
-        tooltipEl.style.top = (event.clientY - rect.top - 28) + "px";
+        positionTooltip(tooltipEl, boxEl, event);
       })
       .on("mouseleave", function(){ tooltipEl.style.opacity = 0; });
   }
@@ -1016,9 +1048,7 @@
           tooltipEl.style.opacity = 1;
           var pre = d.slabel ? (d.slabel+" — ") : "";
           tooltipEl.textContent = pre+d.label+": "+(d.avg_minutes===null?"—":d.avg_minutes)+" دقیقه/روز ("+(d.avg_hours===null?"—":d.avg_hours)+" ساعت)";
-          var rect = boxEl.getBoundingClientRect();
-          tooltipEl.style.left = (event.clientX - rect.left + 10) + "px";
-          tooltipEl.style.top = (event.clientY - rect.top - 28) + "px";
+          positionTooltip(tooltipEl, boxEl, event);
         })
         .on("mouseleave", function(){ tooltipEl.style.opacity = 0; });
     });
