@@ -38,15 +38,21 @@
     }
   }
   *{ box-sizing:border-box; }
-  body{ margin:0; background:var(--bg); color:var(--fg); font-family:var(--font); direction:rtl; -webkit-font-smoothing:antialiased; }
+  body{
+    margin:0; color:var(--fg); font-family:var(--font); direction:rtl; -webkit-font-smoothing:antialiased;
+    background-color:var(--bg);
+    background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2256%22%20height%3D%2256%22%3E%3Cpath%20d%3D%22M28%202%20L54%2028%20L28%2054%20L2%2028%20Z%22%20fill%3D%22none%22%20stroke%3D%22%230B6E7F%22%20stroke-width%3D%221%22%20opacity%3D%220.07%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%222.3%22%20fill%3D%22%23D99A2B%22%20opacity%3D%220.10%22/%3E%3C/svg%3E');
+    background-size:56px 56px; background-attachment:fixed;
+  }
+  @media (prefers-color-scheme: dark){
+    body{ background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2256%22%20height%3D%2256%22%3E%3Cpath%20d%3D%22M28%202%20L54%2028%20L28%2054%20L2%2028%20Z%22%20fill%3D%22none%22%20stroke%3D%22%233FB6C7%22%20stroke-width%3D%221%22%20opacity%3D%220.08%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%222.3%22%20fill%3D%22%23E8B04D%22%20opacity%3D%220.09%22/%3E%3C/svg%3E'); }
+  }
   #root{ max-width:1240px; margin:0 auto; padding:32px 20px 70px; }
 
-  header.top{ position:relative; margin-bottom:30px; padding:8px 0 4px; overflow:hidden; }
-  .dial-motif{ position:absolute; top:50%; left:-46px; transform:translateY(-50%); width:190px; height:190px; opacity:.5; pointer-events:none; z-index:0; }
-  @media (prefers-color-scheme: dark){ .dial-motif{ opacity:.35; } }
-  header.top > *{ position:relative; z-index:1; }
-  .dedication{ display:inline-flex; flex-direction:column; align-items:flex-start; gap:1px; font-size:11.5px; font-weight:700; color:var(--fg-muted); letter-spacing:.02em; margin:0 0 10px; line-height:1.55; padding:6px 14px; border:1px solid var(--border); border-radius:999px; background:var(--panel); box-shadow:var(--shadow-sm); }
-  .dedication-sub{ color:#2F9E44; }
+  header.top{ margin-bottom:28px; }
+  .dedication{ display:flex; flex-direction:column; gap:2px; margin:0 0 12px; line-height:1.4; }
+  .dedication > span:first-child{ font-size:16px; font-weight:800; color:var(--fg); letter-spacing:.01em; }
+  .dedication-sub{ font-size:14px; font-weight:700; color:#2F9E44; }
   @media (prefers-color-scheme: dark){ .dedication-sub{ color:#51CF66; } }
   h1{ font-family:var(--font-display); font-size:30px; font-weight:600; margin:0 0 6px; letter-spacing:0; color:var(--fg); }
   .subtitle{ color:var(--fg-muted); font-size:13.5px; margin:0; }
@@ -54,6 +60,12 @@
   .subtitle a:hover{ text-decoration:underline; }
 
   .card{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); }
+  /* هر سکتور اصلی صفحه (فیلترها، نمای کلی، کاوش/مقایسه) رنگ مشخص خودش را دارد */
+  .card-accent{ position:relative; }
+  .card-accent::before{ content:""; position:absolute; top:0; right:0; left:0; height:4px; border-radius:var(--radius) var(--radius) 0 0; background:var(--accent-color, var(--teal)); }
+  .section-head h2{ position:relative; }
+  .sector-mark{ padding-right:14px; }
+  .sector-mark::before{ content:""; position:absolute; right:0; top:1px; bottom:1px; width:4px; border-radius:3px; background:var(--accent-color, var(--teal)); }
   .section{ margin-bottom:26px; }
   .section-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
   .section-head h2{ font-size:16.5px; font-weight:700; margin:0; }
@@ -83,6 +95,33 @@
   .ms-opt:hover{ background:var(--panel-2); }
   .ms-opt input{ cursor:pointer; }
   .ms-warn{ font-size:11px; color:var(--warn); margin-top:4px; max-width:200px; min-height:0; }
+
+  /* ---- شبکه‌ی اصلیِ فیلترها: هر متغیر یک مربعِ بزرگ با رنگ مخصوص خودش ---- */
+  #shared_filters.filters-bar{ display:grid; grid-template-columns:repeat(auto-fill, minmax(122px, 1fr)); gap:14px; align-items:stretch; }
+  #shared_filters.filters-bar .ms-warn{ grid-column:1 / -1; max-width:none; }
+  #shared_filters .ms-btn{
+    width:100%; height:112px; min-width:0; flex-direction:column; justify-content:center; gap:9px;
+    padding:14px 8px; border-radius:18px; text-align:center; white-space:normal;
+    background:color-mix(in srgb, var(--tile-accent, var(--fg-muted)) 9%, var(--panel));
+    border:1px solid color-mix(in srgb, var(--tile-accent, var(--border)) 30%, var(--border));
+    position:relative; overflow:hidden;
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  #shared_filters .ms-btn::after{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.6;
+    background:linear-gradient(115deg, transparent 42%, color-mix(in srgb, var(--tile-accent, #fff) 60%, transparent) 50%, transparent 58%);
+    background-size:240% 240%; background-position:-160% -160%;
+    transition:background-position .7s ease;
+  }
+  #shared_filters .ms-btn:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 22px -12px color-mix(in srgb, var(--tile-accent, var(--fg)) 55%, transparent);
+    border-color:color-mix(in srgb, var(--tile-accent, var(--border)) 60%, var(--border));
+  }
+  #shared_filters .ms-btn:hover::after{ background-position:160% 160%; }
+  #shared_filters .ms-icon{ width:38px; height:38px; font-size:19px; border-radius:11px; }
+  #shared_filters .ms-text{ font-size:12px; line-height:1.3; overflow:visible; text-overflow:clip; white-space:normal; }
+  #shared_filters .ms-panel{ right:auto; left:50%; transform:translateX(-50%); }
   .btn{ font-family:inherit; font-size:12px; font-weight:600; padding:8px 13px; border-radius:9px; border:1px solid var(--border); background:var(--panel); color:var(--fg); cursor:pointer; align-self:flex-start; }
   .btn:hover{ border-color:var(--fg-muted); }
 
@@ -181,23 +220,6 @@
 <body>
 <div id="root">
   <header class="top">
-    <svg class="dial-motif" viewBox="0 0 200 200" aria-hidden="true">
-      <circle cx="100" cy="100" r="92" fill="none" stroke="var(--teal)" stroke-width="1.2" opacity=".35"/>
-      <circle cx="100" cy="100" r="70" fill="none" stroke="var(--saffron)" stroke-width="1.2" opacity=".4"/>
-      <g stroke="var(--fg-muted)" stroke-width="1.4" opacity=".55">
-        <line x1="100" y1="8" x2="100" y2="22"/>
-        <line x1="100" y1="178" x2="100" y2="192"/>
-        <line x1="8" y1="100" x2="22" y2="100"/>
-        <line x1="178" y1="100" x2="192" y2="100"/>
-        <line x1="34" y1="34" x2="44" y2="44"/>
-        <line x1="166" y1="34" x2="156" y2="44"/>
-        <line x1="34" y1="166" x2="44" y2="156"/>
-        <line x1="166" y1="166" x2="156" y2="156"/>
-      </g>
-      <path d="M100 100 L100 30" stroke="var(--saffron)" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
-      <path d="M100 100 L148 118" stroke="var(--teal)" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
-      <circle cx="100" cy="100" r="4.5" fill="var(--teal)"/>
-    </svg>
     <div class="dedication"><span>للحق</span><span class="dedication-sub">دفتر آسیب‌های اجتماعی</span></div>
     <h1>داشبورد تعاملی بودجه زمان ایران</h1>
   </header>
@@ -206,7 +228,7 @@
   <div id="app" hidden>
 
     <!-- shared filters: these drive both pages below, so they live above the tabs -->
-    <div class="card" style="padding:16px; margin-bottom:18px;">
+    <div class="card card-accent" style="padding:16px; margin-bottom:18px; --accent-color:var(--teal);">
       <div class="filters-bar" id="shared_filters"></div>
       <button class="btn" id="resetBtn" type="button" style="margin-top:10px;">پاک‌کردن فیلترها</button>
     </div>
@@ -219,7 +241,7 @@
     <!-- ================= OVERVIEW ================= -->
     <section class="section" id="page_overview">
       <div class="section-head">
-        <h2>نمای کلی: میانگین ساعت در روز برای هر ۹ گروه فعالیت</h2>
+        <h2 class="sector-mark" style="--accent-color:var(--saffron);">نمای کلی: میانگین ساعت در روز برای هر ۹ گروه فعالیت</h2>
         <div class="head-tools">
           <span class="hint" id="ov_hint"></span>
           <div class="pill-toggle">
@@ -248,9 +270,9 @@
     </section>
 
     <!-- ================= EXPLORE / COMPARE ================= -->
-    <section class="section card" id="page_explore" style="padding:22px;" hidden>
+    <section class="section card card-accent" id="page_explore" style="padding:22px; --accent-color:#845EF7;" hidden>
       <div class="section-head">
-        <h2>کاوش عمیق‌تر یک فعالیت</h2>
+        <h2 class="sector-mark" style="--accent-color:#845EF7;">کاوش عمیق‌تر یک فعالیت</h2>
       </div>
 
       <div class="mode-switch">
@@ -386,7 +408,7 @@
   var MARITAL_LABELS = {"1":"متأهل","2":"بی‌همسر (فوت)","3":"بی‌همسر (طلاق)","4":"هرگز ازدواج نکرده"};
   var BOOL_LABELS = {"True":"بله","False":"خیر"};
   var DIM_LABELS = {age_band:"گروه سنی", sex:"جنس", marital:"وضعیت تأهل", employed:"اشتغال فرد", spouse_employed:"اشتغال همسر", season:"فصل", wave:"سال (موج طرح)"};
-  var FILTER_FIELDS = ["sex","age_band","marital","employed","edu_level","child_band","spouse_sex","spouse_marital","spouse_employed","season","wave"];
+  var FILTER_FIELDS = ["sex","age_band","marital","employed","edu_level","child_band","spouse_sex","spouse_marital","spouse_employed","wave"];
   var SEASON_ORDER = ["بهار","تابستان","پاییز","زمستان"];
   var RESTRICTED_WAVES = ["1387-1388","1393-1394"];
   var WAVE_WARN_MSG = "داده‌ها یکسان نیست؛ این سال را فقط می‌توانید به‌تنهایی انتخاب کنید.";
@@ -427,14 +449,13 @@
     {id:"spouse_sex", label:"جنس همسر", opts:SEX_OPTS, icon:"⚥", color:"#F06595"},
     {id:"spouse_marital", label:"تأهل همسر", opts:MARITAL_OPTS, icon:"💍", color:"#9775FA"},
     {id:"spouse_employed", label:"اشتغال همسر", opts:BOOL_OPTS, icon:"💼", color:"#20C997"},
-    {id:"wave", label:"سال (موج)", opts:WAVE_OPTS, wave:true, icon:"📅", color:"#228BE6"},
-    {id:"season", label:"فصل", opts:SEASON_OPTS, icon:"🍂", color:"#FD7E14"}
+    {id:"wave", label:"سال (موج)", opts:WAVE_OPTS, wave:true, icon:"📅", color:"#228BE6"}
   ];
 
   var POP = [], ACT = [], CODEBOOK = [];
 
   function emptyFilterSet(){
-    return {sex:[], age_band:[], marital:[], employed:[], edu_level:[], child_band:[], spouse_sex:[], spouse_marital:[], spouse_employed:[], season:[], wave:[]};
+    return {sex:[], age_band:[], marital:[], employed:[], edu_level:[], child_band:[], spouse_sex:[], spouse_marital:[], spouse_employed:[], wave:[]};
   }
   var sharedFilters = emptyFilterSet();
   var exploreParams = { major:"9", code:null };
@@ -760,6 +781,7 @@
       btn.appendChild(iconEl);
       textEl = document.createElement("span"); textEl.className = "ms-text";
       btn.appendChild(textEl);
+      if(def.color) btn.style.setProperty("--tile-accent", def.color);
     }
 
     function refreshBtn(){
