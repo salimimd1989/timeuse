@@ -10,7 +10,7 @@
 <style>
   :root{
     /* پس‌زمینه‌ی خنثی با ته‌رنگ سرد (نه کرم/تراکوتای مرسوم)، برای خوانایی طولانی‌مدت */
-    --bg:#F1F5F6; --panel:#ffffff; --panel-2:#eef3f3; --fg:#171A1C; --fg-muted:#5C6670;
+    --bg:#F7F1E3; --panel:#ffffff; --panel-2:#eef3f3; --fg:#171A1C; --fg-muted:#5C6670;
     --border:#DEE6E7; --accent:#171A1C; --accent-fg:#ffffff;
     --men:#4C6EF5; --men-soft:#edf0fe;
     --women:#E64980; --women-soft:#fdeef4;
@@ -47,7 +47,7 @@
   @media (prefers-color-scheme: dark){
     body{ background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2256%22%20height%3D%2256%22%3E%3Cpath%20d%3D%22M28%202%20L54%2028%20L28%2054%20L2%2028%20Z%22%20fill%3D%22none%22%20stroke%3D%22%233FB6C7%22%20stroke-width%3D%221%22%20opacity%3D%220.08%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%222.3%22%20fill%3D%22%23E8B04D%22%20opacity%3D%220.09%22/%3E%3C/svg%3E'); }
   }
-  #root{ max-width:1320px; margin:0 auto; padding:32px 20px 70px; }
+  #root{ max-width:1680px; margin:0 auto; padding:32px 16px 70px; }
 
   header.top{ margin-bottom:28px; }
   .dedication{ display:flex; flex-direction:column; gap:2px; margin:0 0 12px; line-height:1.4; }
@@ -156,6 +156,37 @@
   .tile .lbl{ font-size:11.5px; color:var(--fg-muted); margin-top:2px; }
 
   .tablewrap{ overflow-x:auto; border:1px solid var(--border); border-radius:12px; }
+
+  /* ---- نمای کلی: جدول (راست، باریک‌تر) + نمودارهای میله‌ای هر فعالیت (چپ) ---- */
+  .ov-layout{ display:grid; grid-template-columns:460px 1fr; gap:18px; align-items:start; }
+  .ov-table-col{ min-width:0; max-width:460px; }
+  .ov-charts-col{ min-width:0; }
+  @media (max-width:1100px){
+    .ov-layout{ grid-template-columns:1fr; }
+    .ov-table-col{ max-width:none; }
+  }
+  .activity-charts{ display:flex; flex-direction:column; gap:12px; }
+  .act-chart-card{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px 14px;
+    position:relative; overflow:hidden; box-shadow:var(--shadow-sm);
+  }
+  .act-chart-card::before{
+    content:""; position:absolute; top:0; right:0; left:0; height:3px;
+    background:var(--accent-color, var(--teal));
+  }
+  .act-chart-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+  .act-chart-title{ font-size:13.5px; font-weight:800; color:var(--fg); }
+  .act-chart-toggle{ display:flex; gap:5px; }
+  .act-dim-btn{
+    font-family:inherit; font-size:11px; font-weight:700; padding:5px 10px; border-radius:999px;
+    border:1px solid var(--border); background:var(--panel-2); color:var(--fg-muted); cursor:pointer;
+  }
+  .act-dim-btn.active{ background:var(--accent-color, var(--teal)); border-color:var(--accent-color, var(--teal)); color:#fff; }
+  .act-bars{ display:flex; align-items:flex-end; gap:14px; height:120px; padding:0 4px; overflow-x:auto; }
+  .act-bar{ display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; min-width:46px; flex:1 0 auto; }
+  .act-bar-value{ font-size:11.5px; font-weight:700; color:var(--fg); margin-bottom:4px; white-space:nowrap; }
+  .act-bar-fill{ width:26px; border-radius:6px 6px 3px 3px; min-height:3px; transition:height .25s ease; }
+  .act-bar-label{ margin-top:6px; font-size:10.5px; color:var(--fg-muted); text-align:center; line-height:1.25; max-width:66px; }
   table.tv{ width:100%; border-collapse:collapse; font-size:13px; }
   table.tv th, table.tv td{ text-align:right; padding:9px 12px; border:1px solid var(--border); font-variant-numeric:tabular-nums; }
   table.tv th{ color:#fff; font-weight:700; font-size:11.5px; background:linear-gradient(120deg, var(--teal), var(--saffron)); border-color:color-mix(in srgb, var(--teal) 40%, var(--border)); }
@@ -268,19 +299,26 @@
         </div>
       </div>
 
-      <div class="flip-stage-wrap"><div class="flip-stage" id="ov_stage">
-        <div class="tablewrap" id="ov_table_wrap">
-          <table class="tv"><thead id="ov_table_head"></thead><tbody id="ov_table_body"></tbody></table>
+      <div class="ov-layout">
+        <div class="ov-table-col">
+          <div class="flip-stage-wrap"><div class="flip-stage" id="ov_stage">
+            <div class="tablewrap" id="ov_table_wrap">
+              <table class="tv"><thead id="ov_table_head"></thead><tbody id="ov_table_body"></tbody></table>
+            </div>
+            <div class="chart-box" id="ov_chart_wrap" hidden>
+              <div id="ov_chart_single" class="chart-inner">
+                <svg id="ov_chart_svg" role="img" aria-label="نمودار ستونی میانگین ساعت بر حسب گروه فعالیت و جنس"></svg>
+                <div class="tooltip" id="ov_tooltip"></div>
+                <div class="legend" id="ov_legend"></div>
+              </div>
+              <div id="ov_chart_facets" class="facet-grid" hidden></div>
+            </div>
+          </div></div>
         </div>
-        <div class="chart-box" id="ov_chart_wrap" hidden>
-          <div id="ov_chart_single" class="chart-inner">
-            <svg id="ov_chart_svg" role="img" aria-label="نمودار ستونی میانگین ساعت بر حسب گروه فعالیت و جنس"></svg>
-            <div class="tooltip" id="ov_tooltip"></div>
-            <div class="legend" id="ov_legend"></div>
-          </div>
-          <div id="ov_chart_facets" class="facet-grid" hidden></div>
+        <div class="ov-charts-col">
+          <div class="activity-charts" id="ov_activity_charts"></div>
         </div>
-      </div></div>
+      </div>
     </section>
 
     <!-- ================= EXPLORE / COMPARE ================= -->
@@ -479,6 +517,15 @@
   var groupB = emptyFilterSet();
   var currentMode = "explore";
   var expandedPaths = {}; // keyed per stage: {ov:{}, ex:{}, grpA:{}, grpB:{}}
+
+  // نمودارهای میله‌ای کوچکِ «میانگین ساعت» برای هر گروه فعالیت در ستون چپِ نمای کلی -
+  // یک دمویِ کلی: هر فعالیت یک نمودار دارد با سه دکمه‌ی تفکیک (جنس/زناشویی/تحصیلات).
+  var MINI_DIMS = [
+    {id:"sex", label:"جنس", opts:SEX_OPTS},
+    {id:"marital", label:"زناشویی", opts:MARITAL_OPTS},
+    {id:"edu_level", label:"تحصیلات", opts:EDU_OPTS}
+  ];
+  var miniChartDim = {}; // majorId -> dimId, defaults to "sex"
 
   function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#4C6EF5"; }
 
@@ -902,6 +949,44 @@
       };
     });
     return { tree: tree, dims: dims };
+  }
+
+  function renderActivityCharts(){
+    var host = document.getElementById("ov_activity_charts");
+    if(!host) return;
+    var scrollTop = host.scrollTop;
+    var html = "";
+    MAJOR_ORDER.forEach(function(m, idx){
+      var dim = miniChartDim[m] || "sex";
+      var color = COLORS[idx % COLORS.length];
+      var dimDef = MINI_DIMS.filter(function(d){ return d.id === dim; })[0] || MINI_DIMS[0];
+      var bars = dimDef.opts.map(function(opt){
+        var v = opt[0], label = opt[1];
+        var filt = {};
+        for(var k in sharedFilters) filt[k] = sharedFilters[k];
+        filt[dim] = [v];
+        var res = computeAvg(filt, m, "");
+        return { label: label, hours: res.avg_hours };
+      });
+      var maxH = Math.max.apply(null, bars.map(function(b){ return b.hours || 0; }).concat([0.1]));
+      html += '<div class="act-chart-card" style="--accent-color:' + color + ';">';
+      html += '<div class="act-chart-head"><span class="act-chart-title">' + (MAJOR_LABELS[m] || m) + '</span>';
+      html += '<div class="act-chart-toggle" data-major="' + m + '">';
+      html += MINI_DIMS.map(function(d){
+        return '<button type="button" class="act-dim-btn' + (d.id === dim ? ' active' : '') + '" data-major="' + m + '" data-dim="' + d.id + '">' + d.label + '</button>';
+      }).join("");
+      html += '</div></div>';
+      html += '<div class="act-bars">';
+      html += bars.map(function(b){
+        var h = b.hours === null ? 0 : Math.max(3, Math.round((b.hours / maxH) * 100));
+        return '<div class="act-bar"><div class="act-bar-value">' + (b.hours === null ? "—" : fmtNum1(b.hours)) + '</div>' +
+          '<div class="act-bar-fill" style="height:' + h + '%; background:' + color + ';"></div>' +
+          '<div class="act-bar-label">' + b.label + '</div></div>';
+      }).join("");
+      html += '</div></div>';
+    });
+    host.innerHTML = html;
+    host.scrollTop = scrollTop;
   }
 
   function renderOverviewTable(){
@@ -1444,8 +1529,16 @@
   // ================= WIRING =================
   function renderAll(){
     if(ovShowingChart) renderOverviewChart(); else renderOverviewTable();
+    renderActivityCharts();
     if(currentMode === "explore") renderExplore(); else renderCompare();
   }
+
+  document.getElementById("ov_activity_charts").addEventListener("click", function(e){
+    var btn = e.target.closest(".act-dim-btn");
+    if(!btn) return;
+    miniChartDim[btn.getAttribute("data-major")] = btn.getAttribute("data-dim");
+    renderActivityCharts();
+  });
 
   document.getElementById("resetBtn").onclick = function(){
     FIELD_DEFS.forEach(function(def){ sharedFilters[def.id] = []; if(sharedMS[def.id]) sharedMS[def.id].refresh(); });
